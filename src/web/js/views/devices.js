@@ -30,7 +30,7 @@ export async function renderDevices(root, ctx) {
   root.innerHTML = `
     <div class="row between top" style="margin-bottom:16px">
       <div>
-        <div class="eyebrow">Phone ↔ Tablet / Mac</div>
+        <div class="eyebrow">手机与平板</div>
         <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">手机做计划，平板专注学</h2>
         <p class="muted small" style="margin-top:4px">一次配对，长期可用；推送、学习进度与照片都留在本家庭。</p>
       </div>

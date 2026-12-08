@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-  <meta name="theme-color" content="#4f46e5" />
+  <meta name="theme-color" content="#f7f5f1" />
   <meta name="description" content="星芽学堂：面向 2–6 岁家庭的体系化课程、AI 学习计划、创作中心与家园社区。" />
   <title>星芽学堂 · 幼儿园体系化学习</title>
   <link rel="manifest" href="/manifest.webmanifest" />
@@ -12,12 +12,9 @@
   <link rel="apple-touch-icon" href="/icon-192.png" />
   <link rel="stylesheet" href="/styles.css" />
   <link rel="stylesheet" href="/theme.css" />
+  <link rel="stylesheet" href="/brand.css" />
 </head>
 <body>
-  <div class="bg-scene" aria-hidden="true">
-    <span class="orb orb-a"></span><span class="orb orb-b"></span><span class="orb orb-c"></span>
-    <span class="glyph g1">✦</span><span class="glyph g2">🍃</span><span class="glyph g3">✦</span><span class="glyph g4">🌙</span>
-  </div>
   <div id="authRoot" class="auth-root"></div>
 
   <div id="shell" class="shell" hidden>
@@ -54,7 +51,7 @@
             <select id="childSwitcher" aria-label="选择孩子"></select>
           </label>
           <button class="icon-btn" id="bellBtn" type="button" aria-label="提醒">
-            <span aria-hidden="true">🔔</span><span class="dot" id="bellDot" hidden></span>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M18 8a6 6 0 0 0-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 0 1-3.4 0"/></svg><span class="dot" id="bellDot" hidden></span>
           </button>
           <button class="avatar avatar-btn" id="topAvatar" type="button" aria-label="账号菜单">星</button>
         </div>

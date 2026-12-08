@@ -332,7 +332,7 @@ npm run a11y      # 可选：Accessibility Tree 命名审计
 - Family UX 审查（common-family-ux）：`docs/reviews/15-family-ux-audit.md`
 - Family UX 独立复核：`docs/reviews/16-family-ux-review.md`
 - 残余差距关闭：`docs/reviews/17-residual-closure.md`
-- v1.6 方案/代码/终验：`docs/reviews/18-redesign-plan-review.md`、`19-v15-code-review.md`、`20-v15-final-acceptance.md`
+- v1.7 方案/代码/终验：`docs/reviews/18-redesign-plan-review.md`、`19-v15-code-review.md`、`20-v15-final-acceptance.md`
 - 本地技能来源与说明：`skills/README.md`
 
 启动后可直接访问 `http://localhost:8080/docs/`。

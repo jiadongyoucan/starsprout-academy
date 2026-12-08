@@ -39,7 +39,7 @@ export async function renderCurriculum(root, ctx) {
       root.innerHTML = `
         <div class="row between top" style="margin-bottom:16px">
           <div>
-            <div class="eyebrow">Structured Curriculum</div>
+            <div class="eyebrow">体系化课程</div>
             <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">一张完整的成长地图</h2>
             <p class="muted small" style="margin-top:4px">${esc(child.name)} · ${esc(childClassLabel(child.class_code))}在读。每个学科都由「单元 → 课时」螺旋上升，前置关系清晰。</p>
           </div>

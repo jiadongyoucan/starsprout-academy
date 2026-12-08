@@ -9,7 +9,6 @@ export async function renderHome(root, ctx) {
   const child = currentChild();
   if (!child) {
     root.innerHTML = `<div class="card" style="text-align:center;padding:54px 24px;max-width:620px;margin:40px auto">
-      <div style="font-size:60px">🌱</div>
       <h2 class="home-title" style="font-size:28px;margin-top:10px">先为孩子建一份成长档案</h2>
       <p class="muted" style="max-width:34em;margin:10px auto 22px">选择学段，课程体系和计划就会自动适配；孩子还会遇到一位会陪他学习的小伙伴。</p>
       <button class="btn large" id="onboardChild" type="button">添加孩子档案</button>
@@ -33,7 +32,7 @@ export async function renderHome(root, ctx) {
   } catch (error) {
     const needsConsent = error.code === 'CONSENT_REQUIRED';
     root.innerHTML = `<div class="card" style="max-width:560px;margin:40px auto;text-align:center">
-      <div style="font-size:44px">${needsConsent ? '🔐' : '😥'}</div>
+      <div style="font-size:20px;color:var(--muted)">${needsConsent ? '需要家长授权' : '暂时打不开'}</div>
       <h2 style="font-size:21px;margin-top:8px">${needsConsent ? '需要监护人授权学习分析' : '暂时加载失败'}</h2>
       <p class="muted" style="margin:8px 0 16px">${esc(error.message)}</p>
       <div class="row" style="justify-content:center">
@@ -66,15 +65,15 @@ export async function renderHome(root, ctx) {
   root.innerHTML = `
     <section class="home-hero">
       <div class="home-hero-copy">
-        <div class="hero-eyebrow">A LITTLE ADVENTURE EVERY DAY</div>
-        <h1 class="home-title">${esc(greeting)}，<br><em>今天也一起长大一点点。</em></h1>
+        <div class="hero-eyebrow">每天一个小小冒险</div>
+        <h1 class="home-title">${esc(greeting)}，<br>今天也一起长大一点点。</h1>
         <p class="home-sub">${todayItems.length
           ? `今天有 ${todayItems.length} 个小活动，已完成 ${doneToday} 个。${pendingToday.length ? `接下来是「${esc(pendingToday[0].title)}」。` : '今天的计划完成啦，去和小伙伴庆祝一下吧。'}`
           : '今天还没有排计划。花一分钟生成一份，或直接挑一个 15 分钟的活动开始。'}</p>
         <div class="hero-pills">
           <span class="pill primary">${esc(child.name)} · ${esc(childClassLabel(child.class_code))}</span>
-          <span class="pill">🌱 今天也在，就很好</span>
-          <span class="pill">🪙 ${wallet.coins} 金币</span>
+          <span class="pill">今天也在，就很好</span>
+          <span class="pill">${wallet.coins} 金币</span>
           ${todayItems.length ? `<span class="pill mint">今天完成 ${doneToday} 个</span>` : ''}
         </div>
         <div class="hero-actions">
@@ -107,11 +106,10 @@ export async function renderHome(root, ctx) {
           ${todayItems.length ? `<div class="today-plan">
             ${todayItems.map(item => `
               <a class="today-item ${item.status === 'done' ? 'done' : ''}" href="#/learn/${encodeURIComponent(item.lesson_id)}?planItem=${encodeURIComponent(item.id)}">
-                <span class="emoji" style="color:${esc(subjectMeta(item.subject_code).color)}">${subjectMeta(item.subject_code).icon}</span>
-                <span class="meta"><strong>${esc(item.title)}</strong><small>${esc(item.subject_name)} · ${item.minutes} 分钟 · ${statusLabel(item.status)}</small></span>
-                <span class="go">${item.status === 'done' ? '已完成 ✓' : '开始 →'}</span>
+                                <span class="meta"><strong>${esc(item.title)}</strong><small>${esc(item.subject_name)} · ${item.minutes} 分钟 · ${statusLabel(item.status)}</small></span>
+                <span class="go">${item.status === 'done' ? '已完成' : '开始'}</span>
               </a>`).join('')}
-          </div>` : emptyState('🗓️', '今天还是空白的', '用两周计划把它填满，或直接挑一节课开始。', '<a class="btn small" href="#/plans">生成计划</a>')}
+          </div>` : emptyState('', '今天还是空白的', '用两周计划把它填满，或直接挑一节课开始。', '<a class="btn small" href="#/plans">生成计划</a>')}
         </section>
 
         <section class="card">
@@ -129,20 +127,19 @@ export async function renderHome(root, ctx) {
           <div class="warm-pin"></div>
           <div class="warm-kicker">${warmth ? ({ parent_warm: '给你的一句话', parent_humor: '轻松一下', parent_selfcare: '照顾自己' }[warmth.kind] || '给你的一句话') : '给你的一句话'}</div>
           <p class="warm-text" aria-live="polite">${esc(warmth?.text || '今天不必做满分父母。你在场，就已经很重要。')}</p>
-          <div class="warm-foot"><span>🌿 星芽树洞</span><button class="warm-refresh" id="refreshWarmth" type="button">换一句 ↻</button></div>
+          <div class="warm-foot"><span>星芽树洞</span><button class="warm-refresh" id="refreshWarmth" type="button">换一句</button></div>
         </section>
         <section class="card soft">
-          <div class="card-title"><div><h3>一点小发现</h3></div><span class="pill primary">✨</span></div>
+          <div class="card-title"><div><h3>一点小发现</h3></div></div>
           ${(dashboard.insights || []).map(insight => `
             <div class="insight ${esc(insight.tone)}">
-              <span class="ico">${insight.tone === 'positive' ? '🌿' : insight.tone === 'focus' ? '🎯' : '💡'}</span>
+              <span class="ico" aria-hidden="true"></span>
               <div><strong>${esc(insight.title)}</strong><p>${esc(insight.text)}</p></div>
             </div>`).join('')}
-          <p class="tiny muted" style="margin-top:8px"></p>
         </section>
 
         ${dashboard.nextLesson ? `<a class="next-card" href="#/learn/${encodeURIComponent(dashboard.nextLesson.id)}">
-          <span class="big">${dashboard.nextLesson.icon || '📘'}</span>
+          <span class="big" aria-hidden="true"></span>
           <div><small>下一步建议</small><strong>${esc(dashboard.nextLesson.title)}</strong><small>${esc(dashboard.nextLesson.subject_name)} · ${dashboard.nextLesson.minutes} 分钟</small></div>
           <span class="spacer"></span><span>→</span>
         </a>` : ''}
@@ -194,9 +191,9 @@ export async function renderHome(root, ctx) {
         title: '本周学习汇报', subtitle: `${report.start} ~ ${report.end}`,
         body: `<div class="ai-note">${esc(report.summary)}</div>
           <h4 style="margin:16px 0 8px;font-size:13px">三个亮点</h4>
-          ${report.highlights.map(h => `<div class="insight"><span class="ico">✨</span><div><p>${esc(h)}</p></div></div>`).join('')}
+          ${report.highlights.map(h => `<div class="insight"><span class="ico" aria-hidden="true"></span><div><p>${esc(h)}</p></div></div>`).join('')}
           <h4 style="margin:16px 0 8px;font-size:13px">下周期建议</h4>
-          ${report.suggestions.map(s => `<div class="insight"><span class="ico">🌱</span><div><p>${esc(s)}</p></div></div>`).join('')}
+          ${report.suggestions.map(s => `<div class="insight"><span class="ico" aria-hidden="true"></span><div><p>${esc(s)}</p></div></div>`).join('')}
           <p class="tiny muted" style="margin-top:10px">${report.engine === 'llm-assisted' ? '本次由 AI 结合真实学习数据生成。' : '本次由平台基于真实学习数据生成（未配置 AI 或未授权）。'}</p>`,
         footer: '<button class="btn" data-close type="button">知道了</button>',
         onMount(modal, close) { modal.querySelector('[data-close]').addEventListener('click', close); },
@@ -208,7 +205,6 @@ export async function renderHome(root, ctx) {
       btn.disabled = false; btn.textContent = '生成本周汇报';
     }
   });
-  root.querySelector('#reportMore')?.addEventListener('click', () => ctx.navigate('#/account'));
 }
 
 function greetingForChild(name) {

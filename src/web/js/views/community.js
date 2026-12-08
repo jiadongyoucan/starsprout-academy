@@ -12,7 +12,7 @@ export async function renderCommunity(root, ctx) {
   root.innerHTML = `
     <div class="row between top" style="margin-bottom:16px">
       <div>
-        <div class="eyebrow">Family & Teacher Community</div>
+        <div class="eyebrow">家园社区</div>
         <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">真实经验，比广告更值得看</h2>
         <p class="muted small" style="margin-top:4px">课程与心得都需审核；健康、相关、可追溯。看到不适内容可以举报。</p>
       </div>

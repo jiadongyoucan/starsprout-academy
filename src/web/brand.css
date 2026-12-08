@@ -1,0 +1,168 @@
+/* ============================================================
+   星芽学堂 · 视觉重构 v2
+   方向：纸 · 墨 · 新芽 —— 安静、精确、一点草木感
+   世界：窗边绿植、蜡笔、纸张；儿童空间与伙伴小窝承载色彩
+   ============================================================ */
+
+:root {
+  --bg: #f7f5f1;
+  --bg-deep: #efede7;
+  --surface: #ffffff;
+  --surface-2: #faf8f4;
+  --ink: #1f2733;
+  --ink-2: #3a4553;
+  --muted: #59636f;
+  --line: #e7e2d8;
+  --line-strong: #d5cfc2;
+  --primary: #2f7d52;
+  --primary-ink: #205f3d;
+  --primary-soft: #eaf4ee;
+  --accent: #2f7d52;
+  --accent-soft: #eaf4ee;
+  --mint: #2f7d52;
+  --mint-soft: #eaf4ee;
+  --rose: #b3402f;
+  --rose-soft: #fbeae6;
+  --sun: #9a6b12;
+  --sun-soft: #f7efd9;
+  --violet-soft: #ecebf5;
+  --stat-hunger: #8a6d3b;
+  --stat-happiness: #c2703d;
+  --stat-energy: #2f7d52;
+  --stat-bond: #5b6cd6;
+  --radius-xl: 14px;
+  --radius-lg: 12px;
+  --radius-md: 10px;
+  --radius-sm: 8px;
+  --shadow-sm: 0 1px 2px rgba(31,39,51,.04), 0 2px 8px rgba(31,39,51,.04);
+  --shadow-md: 0 1px 2px rgba(31,39,51,.05), 0 12px 32px rgba(31,39,51,.08);
+  --shadow-float: 0 20px 48px rgba(31,39,51,.14);
+  --shadow-soft: var(--shadow-sm);
+  --font-display: var(--font);
+  --grad-primary: none;
+  --grad-gold: none;
+  color-scheme: light;
+}
+
+/* 去除纹理与氛围色，回到安静的纸面 */
+body {
+  background: var(--bg) !important;
+  color: var(--ink);
+  font-size: 16px;
+}
+body::before, body::after { display: none; }
+.bg-scene { display: none; }
+
+/* 类型：一种界面字体，两种字重；无衬线标题 */
+h1, h2, h3, h4 { color: var(--ink); font-weight: 600; }
+.home-title, .hero-card h2, .page-title h1, h2.display {
+  font-family: var(--font);
+  font-weight: 600;
+  letter-spacing: 0;
+}
+.page-title h1 { font-size: 20px; }
+.page-title p { color: var(--muted); }
+.eyebrow, .hero-eyebrow {
+  text-transform: none;
+  letter-spacing: .02em;
+  color: var(--muted);
+  font-weight: 500;
+}
+
+/* 按钮：方角、单色、无弹跳 */
+.btn {
+  border-radius: 10px;
+  background: var(--primary);
+  color: #fff;
+  font-weight: 500;
+  box-shadow: none;
+  transition: background .15s ease, border-color .15s ease, color .15s ease;
+}
+.btn:hover { transform: none; box-shadow: none; background: var(--primary-ink); }
+.btn:active { transform: none; }
+.btn.ghost { background: transparent; color: var(--ink-2); border-color: var(--line-strong); }
+.btn.ghost:hover { background: var(--surface-2); }
+.btn.soft { background: var(--primary-soft); color: var(--primary-ink); }
+.btn.soft:hover { background: #dfefe6; }
+.btn.accent { background: var(--primary); }
+.btn.accent:hover { box-shadow: none; background: var(--primary-ink); }
+.btn.danger { background: var(--rose); }
+.icon-btn { border-radius: 10px; transition: background .15s ease, border-color .15s ease; }
+.chip { border-radius: 10px; transition: background .15s ease, border-color .15s ease; }
+.chip.active { background: var(--ink); color: #fff; border-color: var(--ink); }
+.pill { border-radius: 8px; padding: 3px 9px; font-weight: 500; }
+.badge { text-transform: none; letter-spacing: 0; }
+
+/* 卡片：少投影、方角一致 */
+.card { border-radius: 14px; box-shadow: var(--shadow-sm); border: 1px solid var(--line); }
+.card.soft { background: var(--surface-2); }
+
+/* 侧栏：安静的纸张，图标位隐藏，纯文字导航 */
+.shell { grid-template-columns: 240px minmax(0, 1fr); }
+.sidebar {
+  background: var(--surface);
+  border-right: 1px solid var(--line);
+  backdrop-filter: none;
+  padding: 18px 12px 14px;
+  gap: 14px;
+}
+.brand { padding: 2px 8px 12px; }
+.brand-mark { width: 36px; height: 36px; border-radius: 10px; box-shadow: none; }
+.brand-text strong { font-family: var(--font); font-size: 16px; font-weight: 600; letter-spacing: 0; }
+.brand-text small { color: var(--muted); letter-spacing: 0; }
+.side-nav { gap: 2px; }
+.nav-group-label { color: var(--muted); padding: 12px 10px 4px; font-size: 12px; font-weight: 500; }
+.nav-link { border-radius: 10px; padding: 8px 10px; font-size: 13.5px; color: var(--ink-2); transition: background .15s ease, color .15s ease; }
+.nav-link .ni { display: none; }
+.nav-link:hover { background: var(--surface-2); transform: none; text-decoration: none; }
+.nav-link.active { background: var(--primary-soft); color: var(--primary-ink); box-shadow: none; }
+.side-tip { background: var(--surface-2); border: 1px solid var(--line); }
+.side-tip > span { display: none; }
+.side-pet { background: var(--surface-2); border: 1px solid var(--line); border-radius: 12px; box-shadow: none; }
+.side-pet::after { display: none; }
+.user-card { background: var(--surface-2); border: 1px solid var(--line); border-radius: 10px; }
+.avatar { background: var(--primary); }
+
+/* 顶栏：无渐变 */
+.topbar {
+  background: var(--surface);
+  border-bottom: 1px solid var(--line);
+  padding: 12px 24px 10px;
+}
+.child-switcher select { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; }
+
+/* 底部导航：文字为主 */
+.bottom-nav .ni { display: none; }
+.bottom-nav a { border-radius: 10px; }
+
+/* 英雄与面板：让内容说话 */
+.hero-card { background: var(--surface); border: 1px solid var(--line); box-shadow: var(--shadow-sm); }
+.stat-strip { display: none; }
+
+/* 伙伴与儿童空间保留为“丰富瞬间”，不压暗 */
+.pet-room3d-card, .pet2d-room { background: var(--surface); }
+
+/* 聚焦可见、减少动效 */
+:focus-visible { outline: 3px solid var(--primary); outline-offset: 2px; }
+@media (prefers-reduced-motion: no-preference) {
+  .btn { transition: background .15s ease, border-color .15s ease, color .15s ease; }
+}
+
+/* 去大写：中文界面用句首大小写 */
+.hero-eyebrow, .warm-kicker, .kid-eyebrow, .block-kicker { text-transform: none; letter-spacing: .02em; font-weight: 500; }
+.hero-eyebrow { color: var(--muted); }
+.kid-eyebrow { font-size: 12px; font-weight: 600; color: var(--primary-ink); }
+table th { text-transform: none; letter-spacing: 0; }
+
+/* 首页：去掉胶带与强调字 */
+.home-title em { font-style: normal; color: inherit; }
+.warm-pin { display: none; }
+.hero-pills .pill { background: var(--surface-2); backdrop-filter: none; }
+.insight .ico { width: 0; display: none; }
+.next-card .big { display: none; }
+
+/* 触控目标：父端 ≥44px */
+.icon-btn { width: 44px; height: 44px; min-width: 44px; min-height: 44px; }
+.nav-link { min-height: 44px; display: flex; align-items: center; }
+.bottom-nav a { min-height: 48px; }
+.auth-headline em { font-style: normal; color: inherit; }

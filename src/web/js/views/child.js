@@ -58,7 +58,7 @@ export async function renderChild(root, ctx) {
     <main class="kid-main">
       <section class="kid-hero">
         <div class="kid-hello">
-          <div class="kid-eyebrow">HELLO, ${esc(child.name.toUpperCase())}</div>
+          <div class="kid-eyebrow">你好，${esc(child.name)}</div>
           <h1>${esc(greeting)}，<br>今天想去哪里冒险？</h1>
           <p>${items.length ? `有 ${items.length} 个小站等着你。完成一个，就盖一个印章。` : '今天没有安排，也可以随便挑一件喜欢的事做。'}</p>
           <div class="kid-hero-actions">
@@ -77,7 +77,7 @@ export async function renderChild(root, ctx) {
       </section>
 
       <section class="kid-map-card">
-        <div class="kid-map-head"><div><span class="kid-eyebrow">TODAY'S LITTLE STOPS</span><h2>今天的三个小站</h2></div><span class="kid-progress-pill">${completed}/${items.length || 0} 个印章</span></div>
+        <div class="kid-map-head"><div><span class="kid-eyebrow">今天的小站</span><h2>今天的三个小站</h2></div><span class="kid-progress-pill">${completed}/${items.length || 0} 个印章</span></div>
         ${items.length ? `<div class="kid-path">
           ${items.map((item, i) => `<a class="kid-stop ${item.status === 'done' ? 'done' : ''}" href="#/learn/${encodeURIComponent(item.lesson_id)}?planItem=${encodeURIComponent(item.id)}&kid=1">
             <span class="kid-stop-num">${item.status === 'done' ? '✓' : i + 1}</span>
@@ -95,7 +95,7 @@ export async function renderChild(root, ctx) {
           ${stickers.length ? `<div class="kid-stickers">${stickers.slice(0, 8).map(s => `<div class="kid-sticker ${s.type}"><span>${s.type === 'unit' ? '🏅' : '🏆'}</span><small>${esc(s.title)}</small></div>`).join('')}</div>` : `<div class="kid-sticker-empty"><p>完成一个单元或一份计划，就会得到一张贴纸。</p><div class="kid-empty-stickers"><span>+</span><span>+</span><span>+</span></div></div>`}
         </section>
         <section class="kid-choice-card">
-          <span class="kid-eyebrow">A TINY CHOICE</span>
+          <span class="kid-eyebrow">小小选择</span>
           <h2>今天的小心愿</h2>
           <p>如果只想玩一会儿，也可以。学习不差这三分钟。</p>
           <div class="kid-hero-actions">

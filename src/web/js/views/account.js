@@ -22,7 +22,7 @@ export async function renderAccount(root, ctx) {
 
   root.innerHTML = `
     <div class="row between top" style="margin-bottom:16px">
-      <div><div class="eyebrow">Family & Privacy</div>
+      <div><div class="eyebrow">家庭与隐私</div>
         <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">你们的数据，只属于你们</h2>
         <p class="muted small" style="margin-top:4px">孩子档案、监护授权、学习汇报与数据导出都集中在这里。</p></div>
       <button class="btn ghost" id="logoutBtn" type="button">退出登录</button>

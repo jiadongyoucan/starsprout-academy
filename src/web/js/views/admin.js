@@ -33,7 +33,7 @@ export async function renderAdmin(root, ctx) {
 
   root.innerHTML = `
     <div class="row between top" style="margin-bottom:16px">
-      <div><div class="eyebrow">Operations</div>
+      <div><div class="eyebrow">运营</div>
         <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">平台运营与治理</h2>
         <p class="muted small" style="margin-top:4px">审核、来源、模型与审计。所有管理操作都会写入审计日志。</p></div>
       <div class="row"><a class="btn ghost" href="#/community?tab=review">社区审核台 →</a>

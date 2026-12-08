@@ -115,17 +115,17 @@ function renderAuth(mode = 'login') {
       <section class="auth-hero">
         <div class="auth-brand"><span class="brand-mark"></span>星芽学堂 · StarSprout</div>
         <div>
-          <h1 class="auth-headline">每天 20 分钟，<br>陪孩子<em>长成自己的样子</em>。</h1>
+          <h1 class="auth-headline">每天 20 分钟，<br>陪孩子长成自己的样子。</h1>
           <p class="auth-sub">托班到幼小衔接的体系化课程，AI 帮家长排计划、纠偏、写汇报；一块平板就能开始，照片留痕只在你们家里。</p>
           <div class="auth-points">
-            <div class="auth-point"><span class="ico">📚</span><div><strong>体系化，不零散</strong><small>5 大模块 × 4 学段，180+ 互动课时</small></div></div>
-            <div class="auth-point"><span class="ico">🤖</span><div><strong>会计划的 AI</strong><small>按进度排课，逾期一键顺延</small></div></div>
-            <div class="auth-point"><span class="ico">📱</span><div><strong>手机与平板联动</strong><small>家长推送，孩子打开就能学</small></div></div>
+            <div class="auth-point"><span class="ico" aria-hidden="true"></span><div><strong>体系化，不零散</strong><small>5 大模块 × 4 学段，180+ 互动课时</small></div></div>
+            <div class="auth-point"><span class="ico" aria-hidden="true"></span><div><strong>会计划的 AI</strong><small>按进度排课，逾期一键顺延</small></div></div>
+            <div class="auth-point"><span class="ico" aria-hidden="true"></span><div><strong>手机与平板联动</strong><small>家长推送，孩子打开就能学</small></div></div>
           </div>
         </div>
         <div class="auth-float">
-          <div class="glass-card"><strong>🧠 智趣思维 · 小班</strong><small>今天：数字找朋友 · 18 分钟</small></div>
-          <div class="glass-card"><strong>🌱 本周计划完成 86%</strong><small>比上周多 12%，继续保持</small></div>
+          <div class="glass-card"><strong>智趣思维 · 小班</strong><small>今天：数字找朋友 · 18 分钟</small></div>
+          <div class="glass-card"><strong>本周计划完成 86%</strong><small>比上周多 12%，继续保持</small></div>
         </div>
       </section>
       <section class="auth-panel">
@@ -246,20 +246,18 @@ function renderNav() {
   const role = session.user?.role || 'parent';
   const groups = NAV.map(group => {
     const items = group.items.map(item => `
-      <a class="nav-link" href="${item.href}" data-route="${item.route}" aria-label="${item.label}" title="${item.label}">
-        <span class="ni" aria-hidden="true">${item.icon}</span><span>${item.label}</span>
-      </a>`).join('');
+      <a class="nav-link" href="${item.href}" data-route="${item.route}" aria-label="${item.label}" title="${item.label}"><span>${item.label}</span></a>`).join('');
     return `<div class="nav-group-label">${group.group}</div>${items}`;
   }).join('');
   const staff = ['teacher', 'admin'].includes(role);
   const extra = `${staff ? `<div class="nav-group-label">治理</div>
-    <a class="nav-link" href="#/community?tab=review" data-route="review" aria-label="审核台" title="审核台"><span class="ni">🛡️</span><span>审核台</span></a>` : ''}
-    ${role === 'admin' ? `<a class="nav-link" href="#/admin" data-route="admin" aria-label="管理后台" title="管理后台"><span class="ni">🧭</span><span>管理后台</span></a>` : ''}`;
+    <a class="nav-link" href="#/community?tab=review" data-route="review" aria-label="审核台" title="审核台"><span>审核台</span></a>` : ''}
+    ${role === 'admin' ? `<a class="nav-link" href="#/admin" data-route="admin" aria-label="管理后台" title="管理后台"><span>管理后台</span></a>` : ''}`;
   sideNav.innerHTML = groups + extra;
 
   const bottom = document.getElementById('bottomNav');
   bottom.innerHTML = BOTTOM.map(item => `
-    <a href="${item.href}" data-route="${item.route}"><span class="ni" aria-hidden="true">${item.icon}</span><span>${item.label}</span></a>`).join('');
+    <a href="${item.href}" data-route="${item.route}"><span>${item.label}</span></a>`).join('');
 
   document.getElementById('userName').textContent = session.user?.name || '家长';
   document.getElementById('userRole').textContent = role === 'admin' ? '管理员' : role === 'teacher' ? '教师' : '家长';
@@ -381,7 +379,7 @@ async function renderRoute() {
     else if (route === 'admin') await renderAdmin(view, ctx);
     else if (route === 'pet') await renderPet(view, ctx);
     else if (route === 'child') await renderChild(view, ctx);
-    else { view.innerHTML = emptyState('🧭', '页面不存在', '回到首页继续吧', '<a class="btn" href="#/home">回首页</a>'); }
+    else { view.innerHTML = emptyState('', '页面不存在', '回到首页继续吧', '<a class="btn" href="#/home">回首页</a>'); }
     void refreshPetChip();
   } catch (error) {
     console.error(error);
@@ -450,11 +448,11 @@ function openUserMenu() {
     <div style="padding:8px 10px 6px"><strong style="font-size:13px">${esc(session.user?.name || '')}</strong>
       <div class="tiny muted">${esc(session.household?.name || '')} · ${role === 'admin' ? '管理员' : role === 'teacher' ? '教师' : '家长'}</div></div>
     <div class="menu-sep"></div>
-    <a href="#/account" data-menu-close>⚙️ 账户与隐私</a>
-    <a href="#/devices" data-menu-close>📱 多端联动</a>
-    <a href="#/registry" data-menu-close>🧑‍🏫 专家与技能</a>
-    ${staff ? '<a href="#/community?tab=review" data-menu-close>🛡️ 审核台</a>' : ''}
-    ${role === 'admin' ? '<a href="#/admin" data-menu-close>🧭 管理后台</a>' : ''}
+    <a href="#/account" data-menu-close>账户与隐私</a>
+    <a href="#/devices" data-menu-close>多端联动</a>
+    <a href="#/registry" data-menu-close>专家与技能</a>
+    ${staff ? '<a href="#/community?tab=review" data-menu-close>审核台</a>' : ''}
+    ${role === 'admin' ? '<a href="#/admin" data-menu-close>管理后台</a>' : ''}
     <div class="menu-sep"></div>
     <button type="button" id="menuLogout">↩️ 退出登录</button>`);
   document.getElementById('menuLogout').addEventListener('click', async () => {
@@ -495,8 +493,8 @@ function bindShellEvents() {
     openMenu(`
       <div class="nav-group-label">导航</div>
       ${NAV.flatMap(g => g.items).map(item => `<a href="${item.href}" data-menu-close>${item.icon} ${item.label}</a>`).join('')}
-      ${['teacher', 'admin'].includes(session.user?.role) ? '<a href="#/community?tab=review" data-menu-close>🛡️ 审核台</a>' : ''}
-      ${session.user?.role === 'admin' ? '<a href="#/admin" data-menu-close>🧭 管理后台</a>' : ''}
+      ${['teacher', 'admin'].includes(session.user?.role) ? '<a href="#/community?tab=review" data-menu-close>审核台</a>' : ''}
+      ${session.user?.role === 'admin' ? '<a href="#/admin" data-menu-close>管理后台</a>' : ''}
       <div class="menu-sep"></div>
       <button type="button" id="mobileAddChild">➕ 添加孩子档案</button>`);
     document.getElementById('mobileAddChild')?.addEventListener('click', () => { closeMenu(); openChildModal(); });

@@ -12,7 +12,7 @@ export function esc(value) {
 
 export const logo = (size = 32) =>
   `<svg width="${size}" height="${size}" viewBox="0 0 64 64" aria-hidden="true" style="display:block">
-    <rect width="64" height="64" rx="18" fill="#4f46e5"/>
+    <rect width="64" height="64" rx="16" fill="#2f7d52"/>
     <path d="M32 50V29" stroke="#fff" stroke-width="4.5" stroke-linecap="round"/>
     <path d="M32 33c-9 0-14-5-14-13 8 0 14 5 14 13Z" fill="#c7f9d8"/>
     <path d="M32 38c8 0 13-4.5 13-12-7.5 0-13 4.5-13 12Z" fill="#fde68a"/>

@@ -32,7 +32,7 @@ export async function renderPet(root, ctx) {
 
   root.innerHTML = `
     <div class="page-head pet-head">
-      <div><div class="eyebrow">MY COMPANION</div><h2>${esc(pet.name)}的小窝</h2></div>
+      <div><div class="eyebrow">伙伴</div><h2>${esc(pet.name)}的小窝</h2></div>
       <div class="row">
         <button class="help-btn" type="button" data-tip="金币来自完成课时、单元和计划；只兑换虚拟装扮，不影响学习。" aria-label="金币说明">?</button>
         <span class="wallet-chip">🪙 <b>${state.wallet.coins}</b></span>
@@ -64,10 +64,10 @@ export async function renderPet(root, ctx) {
         <section class="card pet-status-card">
           <div class="card-title"><div><h3>${esc(pet.name)}的状态</h3></div><span class="pill">Lv.${pet.level}</span></div>
           <div class="pet-stats">
-            ${statBar('🥕 饱食', pet.hunger, '#f0a94a', 'hunger')}
-            ${statBar('💗 心情', pet.happiness, '#ef7d84', 'happiness')}
-            ${statBar('⚡ 精力', pet.energy, '#8bb89a', 'energy')}
-            ${statBar('🤝 亲密', Math.min(100, pet.bond), '#8b7bd8', 'bond')}
+            ${statBar('饱食', pet.hunger, 'var(--stat-hunger)', 'hunger')}
+            ${statBar('心情', pet.happiness, 'var(--stat-happiness)', 'happiness')}
+            ${statBar('精力', pet.energy, 'var(--stat-energy)', 'energy')}
+            ${statBar('亲密', Math.min(100, pet.bond), 'var(--stat-bond)', 'bond')}
           </div>
           <p class="tiny muted pet-note">离线变化很温和，最低也只会“有一点饿”，不会生病或离开。</p>
         </section>
@@ -235,7 +235,7 @@ function renderInventory(inventory, pet) {
 async function renderAdoption(root, ctx, child, state) {
   let selected = 'bunny';
   root.innerHTML = `
-    <div class="page-head"><div><div class="eyebrow">FIND A FRIEND</div><h2>领养一位伙伴</h2></div><a class="btn ghost small" href="#/home">回首页</a></div>
+    <div class="page-head"><div><div class="eyebrow">领养伙伴</div><h2>领养一位伙伴</h2></div><a class="btn ghost small" href="#/home">回首页</a></div>
     <div class="adopt-panel"><section class="card">
       <div class="adopt-grid">${SPECIES.map((species, i) => { const meta = speciesMeta(species); return `<button class="adopt-card ${i === 0 ? 'selected' : ''}" type="button" data-species="${species}">${petSvg(species, i === 1 ? 'excited' : 'happy', [], 120)}<h4>${esc(meta.label)}</h4><p>${esc(meta.tagline)}</p></button>`; }).join('')}</div>
       <div class="adopt-form"><div class="field"><label>给它起个名字</label><input class="input" id="petName" maxlength="10" placeholder="例如：团子"></div><button class="btn large" type="button" id="adoptPet">带它回家</button></div>

@@ -9,3 +9,11 @@ coverage/
 *.db
 *.db-shm
 *.db-wal
+
+# DSH harness skill catalog materialization (not part of the product repo)
+/.agents/
+/skills/appllama-app-design-skill/
+/skills/frontend-design/
+/skills/hallmark/
+/skills/modern-web-guidance/
+/skills/unslop/

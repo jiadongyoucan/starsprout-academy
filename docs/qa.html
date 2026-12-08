@@ -176,9 +176,9 @@ $ ./scripts/smoke.sh
         <tr><td>G14 Family UX</td><td><strong>PASS with minor findings</strong>；common-family-ux 六轴审查，儿童 64px/16px</td><td><a href="/docs/reviews/15-family-ux-audit.md">15-family-ux-audit.md</a></td></tr>
         <tr><td>G15 Family UX 复核</td><td><strong>PASS</strong>；设备家长密码门、静音、交还卡、英文标题本地化</td><td><a href="/docs/reviews/16-family-ux-review.md">16-family-ux-review.md</a></td></tr>
         <tr><td>G16 残余差距关闭</td><td><strong>PASS</strong>；14px 文案、AX/VoiceOver 清单、平板 rail、统一 404、连接器工具</td><td><a href="/docs/reviews/17-residual-closure.md">17-residual-closure.md</a></td></tr>
-        <tr><td>G17 v1.6 方案评审</td><td>REVISE：IA 计数、3D 性能、动画生命周期需修正</td><td><a href="/docs/reviews/18-redesign-plan-review.md">18-redesign-plan-review.md</a></td></tr>
-        <tr><td>G18 v1.6 代码评审</td><td>CONDITIONAL：dispose/触摸/几何/抽屉/文案；复核后修复</td><td><a href="/docs/reviews/19-v15-code-review.md">19-v15-code-review.md</a></td></tr>
-        <tr><td>G19 v1.6 终验</td><td><strong>CONDITIONAL</strong>：代码/2.5D/异步生命周期通过；3D 真机矩阵待 GPU 浏览器</td><td><a href="/docs/reviews/20-v15-final-acceptance.md">20</a> · <a href="/docs/reviews/21-v15-final-recheck.md">21 复核</a></td></tr>
+        <tr><td>G17 v1.7 方案评审</td><td>REVISE：IA 计数、3D 性能、动画生命周期需修正</td><td><a href="/docs/reviews/18-redesign-plan-review.md">18-redesign-plan-review.md</a></td></tr>
+        <tr><td>G18 v1.7 代码评审</td><td>CONDITIONAL：dispose/触摸/几何/抽屉/文案；复核后修复</td><td><a href="/docs/reviews/19-v15-code-review.md">19-v15-code-review.md</a></td></tr>
+        <tr><td>G19 v1.7 终验</td><td><strong>CONDITIONAL</strong>：代码/2.5D/异步生命周期通过；3D 真机矩阵待 GPU 浏览器</td><td><a href="/docs/reviews/20-v15-final-acceptance.md">20</a> · <a href="/docs/reviews/21-v15-final-recheck.md">21 复核</a></td></tr>
         <tr><td>G4 验收评审</td><td><strong>PASS</strong>（复核后）；唯一 P1（演示双开关）已关闭</td><td><a href="/docs/reviews/03-acceptance-review.md">03 · 验收评审</a> · <a href="/docs/reviews/03a-post-fix-verification.md">03a · 复核 PASS</a> · <a href="/docs/reviews/04-fix-log.md">04 · 修复记录</a></td></tr>
       </tbody>
     </table>
@@ -214,7 +214,7 @@ docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d   # 演示
     </ul>
     <div class="callout"><strong>结论：</strong>核心业务与安全负向路径均有自动化证据，关键多端流程通过浏览器实测。验收提出的演示双开关 P1 已关闭，最终测试 93/93。剩余边界均已声明，不阻塞当前单家庭 / 小园所版本交付。</div>
 
-    <h2 id="gapclosure"><span class="num">05</span>Gap 修复台账（v1.6）</h2>
+    <h2 id="gapclosure"><span class="num">05</span>Gap 修复台账（v1.7）</h2>
     <p>独立评审 55 项（3 P0 / 19 P1 / 33 P2）逐项处置：代码修复、文档诚实撤回、或明确边界。完整台账：<a href="/docs/gap-disposition.md">gap-disposition.md</a>；方案评审：<a href="/docs/reviews/12-gap-plan-review.md">12-gap-plan-review.md</a>。</p>
     <div class="grid g3">
       <div class="card"><h4>P0</h4><p>审核规范化的斜杠/软连字符/繁体绕过已修；评论进入审核队列；教学模态补齐；E2E 表述撤回并改为可复现人工清单。</p></div>
@@ -222,7 +222,7 @@ docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d   # 演示
       <div class="card"><h4>验证</h4><p><code>npm test</code> 93/93（11 suites）；<code>tsc --noEmit</code>；<code>npm run e2e</code> 15 项；<a href="/docs/reviews/15-family-ux-audit.md">common-family-ux 六轴审查</a>；320/390 人工点检。</p></div>
     </div>
 
-    <h2 id="v15"><span class="num">06</span>v1.6 体验重构验收</h2>
+    <h2 id="v15"><span class="num">06</span>v1.7 体验重构验收</h2>
     <div class="table-wrap"><table><thead><tr><th>检查</th><th>结果</th><th>证据</th></tr></thead><tbody>
       <tr><td>导航无「智能体」</td><td><span class="pill green">通过</span></td><td><code>src/web</code> grep 0；<code>#/agent</code> 重定向 <code>#/creation</code>；E2E 断言 8 项一级导航</td></tr>
       <tr><td>首页主行动唯一</td><td><span class="pill green">通过</span></td><td>移除三卡统计/今日小约定/学科进度/小铺衣橱入口；E2E 断言 1 个主按钮、无重复统计条</td></tr>
@@ -232,7 +232,7 @@ docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d   # 演示
       <tr><td>测试/可访问性</td><td><span class="pill green">通过</span></td><td>93/93 测试、tsc、E2E、<code>npm run a11y</code>（家长/儿童/平板/移动）</td></tr>
     </tbody></table></div>
     <div class="callout"><strong>3D 验证边界：</strong>自动化环境 Chrome 的 GPU 被沙箱禁用，只能验证 2.5D 回退与动作状态；发布前需在真实 Chrome/Safari/iPad 上跑一次 3D 场景与动作矩阵，记录设备/浏览器版本。</div>
-    <h2 id="real"><span class="num">07</span>v1.6 资料与真实多端验收</h2>
+    <h2 id="real"><span class="num">07</span>v1.7 资料与真实多端验收</h2>
     <div class="table-wrap"><table><thead><tr><th>检查</th><th>结果</th><th>证据</th></tr></thead><tbody>
       <tr><td>昵称修改</td><td><span class="pill green">通过</span></td><td><code>PATCH /api/auth/profile</code>；NFC/trim/grapheme/控制字符测试</td></tr>
       <tr><td>头像上传</td><td><span class="pill green">通过</span></td><td>浏览器 256×256 JPEG；服务端魔数/解码 ≤200KB；SVG/外链 422；E2E 上传后侧栏出现头像</td></tr>
@@ -243,7 +243,15 @@ docker compose -f docker-compose.yml -f docker-compose.demo.yml up -d   # 演示
       <tr><td>测试</td><td><span class="pill green">通过</span></td><td>93/93、tsc、E2E（含头像/QR）、a11y</td></tr>
     </tbody></table></div>
     <div class="callout"><strong>真机验收边界：</strong>Mac Safari/Chrome 安装、华为平板浏览器「添加到桌面」、HTTPS 摄像头授权、休眠后 SSE 重连，必须在真实设备上执行；当前自动化只覆盖桌面 Chromium 与 2.5D 伙伴回退。</div>
-    <div class="footer"><span>星芽学堂 · Verification Report v1.6 · 2026</span><span>93 tests · 11 suites · 人工点检</span></div>
+    <h2 id="visual"><span class="num">08</span>v1.7 视觉重构验收</h2>
+    <div class="table-wrap"><table><thead><tr><th>检查</th><th>结果</th><th>证据</th></tr></thead><tbody>
+      <tr><td>背景/光球/装饰符号移除</td><td><span class="pill green">通过</span></td><td>E2E 断言无 <code>.bg-scene</code>，body 背景为纯色</td></tr>
+      <tr><td>导航 emoji 移除</td><td><span class="pill green">通过</span></td><td><code>.nav-link .ni</code> / <code>.bottom-nav .ni</code> display:none，纯文字导航</td></tr>
+      <tr><td>大写标签/斜体强调去重</td><td><span class="pill green">通过</span></td><td>eyebrow/hero/kid 标签句首大小写，标题无斜体强调色</td></tr>
+      <tr><td>正文 16px / 焦点 / 对比度</td><td><span class="pill green">通过</span></td><td>E2E 断言 body ≥16px；a11y 通过</td></tr>
+      <tr><td>回归</td><td><span class="pill green">通过</span></td><td>93/93 tests、tsc、36 项 E2E 通过</td></tr>
+    </tbody></table></div>
+    <div class="footer"><span>星芽学堂 · Verification Report v1.7 · 2026</span><span>93 tests · 11 suites · 人工点检</span></div>
   </main>
 </div>
 </body>

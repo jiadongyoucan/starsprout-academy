@@ -23,7 +23,7 @@ export async function renderRegistry(root, ctx) {
   root.innerHTML = `
     <div class="row between top" style="margin-bottom:16px">
       <div>
-        <div class="eyebrow">Open Ecosystem</div>
+        <div class="eyebrow">开放生态</div>
         <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">把专业的人，请进你的家庭</h2>
         <p class="muted small" style="margin-top:4px">专家、技能与连接器可以发布、安装和复用；公开内容需审核，工具调用有边界与审计。</p>
       </div>

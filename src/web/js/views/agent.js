@@ -4,7 +4,6 @@ import {
 } from '../ui.js';
 
 const KIND_LABEL = { planner: '计划助手', tutor: '陪学助手', expert: '专家' };
-const KIND_ICON = { planner: '🗓️', tutor: '🌱', expert: '🧑‍🏫' };
 
 export async function renderAgent(root, ctx) {
   root.innerHTML = loading('正在打开创作中心…');
@@ -52,7 +51,7 @@ export async function renderAgent(root, ctx) {
         <div class="agent-panel-body" id="sessionList">
           ${sessions.length ? sessions.map(item => `
             <button class="agent-session ${item.id === selectedId ? 'active' : ''}" type="button" data-session="${esc(item.id)}">
-              <strong>${KIND_ICON[item.agent_kind] || '💬'} ${esc(item.title)}</strong>
+              <strong>${esc(item.title)}</strong>
               <small>${KIND_LABEL[item.agent_kind] || '创作中心'} · ${item.message_count} 条 · ${esc(relativeTime(item.updated_at))}</small>
             </button>`).join('') : `<p class="small muted" style="padding:14px 8px">还没有创作。新建一个，从一个想法开始。</p>`}
         </div>
@@ -63,12 +62,12 @@ export async function renderAgent(root, ctx) {
 
       <section class="chat-panel">
         <header class="chat-head">
-          <span class="avatar small">${detail ? KIND_ICON[detail.agent_kind] || '🤖' : '🤖'}</span>
+          <span class="avatar small">创</span>
           <div style="flex:1;min-width:0">
             <strong>${detail ? esc(detail.title) : '新的创作'}</strong>
             <small>${detail ? `${esc(detail.expert?.name || KIND_LABEL[detail.agent_kind] || '创作中心')} · ${esc(modelLabel(detail.model))}` : '选择已有创作，或新建'}</small>
           </div>
-          <button class="icon-btn agent-mobile-sessions" type="button" data-sessions-open aria-label="创作列表" style="width:34px;height:34px">💬</button>
+          <button class="icon-btn agent-mobile-sessions" type="button" data-sessions-open aria-label="创作列表" style="width:34px;height:34px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h18M3 12h18M3 18h12"/></svg></button>
           ${detail ? '<button class="btn small ghost" id="deleteSession" type="button">删除</button>' : ''}
           <button class="btn small ghost" id="contextToggle" type="button">工具</button>
           <a class="btn small ghost" href="#/registry">专家与技能</a>
@@ -118,7 +117,7 @@ export async function renderAgent(root, ctx) {
   function renderMessages() {
     if (!detail) {
       chatBody.innerHTML = `<div class="empty" style="margin:auto">
-        <div class="big">🤖</div><strong>开始一次创作</strong>
+        <div class="big">创</div><strong>开始一次创作</strong>
         <p>写计划、教案、课程草稿，或一篇可发布的分享。</p>
         <button class="btn" type="button" id="emptyNewSession">新建创作</button>
       </div>`;
@@ -127,7 +126,7 @@ export async function renderAgent(root, ctx) {
     }
     if (!detail.messages.length) {
       chatBody.innerHTML = `<div class="chat-notice">这是一个新会话，已绑定家庭记忆与课程库</div>
-        <div class="msg"><span class="avatar small">🌱</span><div><div class="bubble">
+        <div class="msg"><span class="avatar small">创</span><div><div class="bubble">
           <p>你好，我是你的${esc(KIND_LABEL[detail.agent_kind] || '创作伙伴')}。我可以：</p>
           <ul><li>按真实进度排一份计划，并保存为草稿；</li><li>检索课程库、写一份可审核的教案；</li><li>解读孩子的学习数据，生成周报；</li><li>把创作存入工作区，或提交社区审核。</li></ul>
           <p>你可以直接说：「给${esc(child?.name || '孩子')}排两周、每周 5 天、每天 25 分钟的计划，英语优先」。</p>
@@ -140,8 +139,8 @@ export async function renderAgent(root, ctx) {
           <div><div class="bubble">${mdLite(message.content)}</div><div class="msg-time">${esc(fmtDateTime(message.created_at))}</div></div></div>`;
       }
       const toolChips = (message.tool_results || []).filter(tool => tool?.name).map(tool =>
-        `<button class="tool-chip" type="button" data-tool="${esc(JSON.stringify(tool))}">🔧 ${esc(tool.name)}</button>`).join('');
-      return `<div class="msg"><span class="avatar small">🤖</span>
+        `<button class="tool-chip" type="button" data-tool="${esc(JSON.stringify(tool))}">${esc(tool.name)}</button>`).join('');
+      return `<div class="msg"><span class="avatar small">创</span>
         <div><div class="bubble">${mdLite(message.content)}
           ${toolChips ? `<div class="tool-trace">${toolChips}</div>` : ''}</div>
           <div class="msg-time">${esc(fmtDateTime(message.created_at))}</div></div></div>`;
@@ -186,7 +185,7 @@ export async function renderAgent(root, ctx) {
         contextBody.innerHTML = `
           <div class="row" style="margin-bottom:10px"><button class="btn small soft" type="button" id="newFile" style="flex:1">＋ 新建文件</button></div>
           ${files.length ? files.map(file => `<div class="file-item">
-            <span>📄</span><span class="fname" title="${esc(file.path)}">${esc(file.path)}</span>
+            <span class="fname" title="${esc(file.path)}">${esc(file.path)}</span>
             <button class="btn small ghost" type="button" data-file-view="${esc(file.id)}">打开</button></div>`).join('')
             : '<p class="small muted">工作区还是空的。让创作中心写一份小班英语教案。</p>'}
           <p class="tiny muted" style="margin-top:10px">AI 创作的课程会先留在工作区，不会直接进入公开课程库。</p>`;
@@ -242,9 +241,9 @@ console.log("两周总时长", days * minutes, "分钟");
           button.disabled = true; button.textContent = '运行中…';
           try {
             const result = await request('/api/agent/sandbox', { method: 'POST', body: { code: contextBody.querySelector('#sandboxCode').value, sessionId: detail?.id } });
-            contextBody.querySelector('#sandboxOut').textContent = `${result.status === 'ok' ? '✅' : result.status === 'timeout' ? '⏱️' : '⚠️'} ${result.status} · ${result.durationMs}ms\n${result.output}`;
+            contextBody.querySelector('#sandboxOut').textContent = `${result.status === 'ok' ? '通过' : result.status === 'timeout' ? '超时' : '出错'} · ${result.durationMs}ms\n${result.output}`;
           } catch (error) {
-            contextBody.querySelector('#sandboxOut').textContent = `⚠️ ${error.message}`;
+            contextBody.querySelector('#sandboxOut').textContent = `出错 · ${error.message}`;
           }
           button.disabled = false; button.textContent = '▶ 运行';
         });
@@ -266,7 +265,7 @@ console.log("两周总时长", days * minutes, "分钟");
     const userMessage = { role: 'user', content, created_at: new Date().toISOString(), tool_results: [] };
     detail.messages.push(userMessage);
     renderMessages();
-    chatBody.insertAdjacentHTML('beforeend', '<div class="chat-notice" id="typing">🤖 正在思考，必要时会调用工具…</div>');
+    chatBody.insertAdjacentHTML('beforeend', '<div class="chat-notice" id="typing">正在思考，必要时会调用工具…</div>');
     chatBody.scrollTop = chatBody.scrollHeight;
     try {
       const response = await request(`/api/agent/sessions/${encodeURIComponent(detail.id)}/messages`, { method: 'POST', body: { content } });
@@ -298,7 +297,7 @@ console.log("两周总时长", days * minutes, "分钟");
       if (!container) return;
       container.innerHTML = list.map(item => `
         <button class="agent-session ${item.id === selectedId ? 'active' : ''}" type="button" data-session="${esc(item.id)}">
-          <strong>${KIND_ICON[item.agent_kind] || '💬'} ${esc(item.title)}</strong>
+          <strong>${esc(item.title)}</strong>
           <small>${KIND_LABEL[item.agent_kind] || '创作中心'} · ${item.message_count} 条 · ${esc(relativeTime(item.updated_at))}</small>
         </button>`).join('');
       container.querySelectorAll('[data-session]').forEach(button => button.addEventListener('click', () => {
@@ -364,7 +363,7 @@ console.log("两周总时长", days * minutes, "分钟");
     openModal({
       title: '选择会话', subtitle: '会话按家庭隔离',
       body: `<div class="stack">${sessions.length ? sessions.map(item => `<button class="agent-session" type="button" data-mobile-session="${esc(item.id)}" style="border:1px solid var(--line)">
-        <strong>${KIND_ICON[item.agent_kind] || '💬'} ${esc(item.title)}</strong><small>${KIND_LABEL[item.agent_kind]} · ${item.message_count} 条</small></button>`).join('') : '<p class="small muted">还没有会话</p>'}</div>`,
+        <strong>${esc(item.title)}</strong><small>${KIND_LABEL[item.agent_kind]} · ${item.message_count} 条</small></button>`).join('') : '<p class="small muted">还没有会话</p>'}</div>`,
       footer: '<button class="btn" type="button" id="mobileNewSession">＋ 新建创作</button>',
       onMount(modal, close) {
         modal.querySelector('#mobileNewSession').addEventListener('click', () => { close(); openNewSession(); });

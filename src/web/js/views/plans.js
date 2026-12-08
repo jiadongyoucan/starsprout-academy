@@ -27,7 +27,7 @@ export async function renderPlans(root, ctx) {
   root.innerHTML = `
     <div class="row between top" style="margin-bottom:18px">
       <div>
-        <div class="eyebrow">AI-assisted Planning</div>
+        <div class="eyebrow">计划与纠偏</div>
         <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">把一周排明白，就不用每天纠结</h2>
         <p class="muted small" style="margin-top:4px">为 ${esc(child.name)}（${esc(childClassLabel(child.class_code))}）按已完成进度排课；逾期可一键顺延。</p>
       </div>
