@@ -48,7 +48,7 @@ const BOTTOM = [
 ];
 
 const PAGES = {
-  home: { title: '首页', subtitle: '今天也一起，慢慢长大' },
+  home: { title: '首页', subtitle: '' },
   curriculum: { title: '课程体系', subtitle: '四学段 × 五模块，体系化进阶' },
   learn: { title: '互动课时', subtitle: '听一听、说一说、读一读、写一写' },
   plans: { title: '学习计划', subtitle: '生成、纠偏、提醒，一步一步来' },
@@ -286,7 +286,7 @@ function markActiveNav(route) {
 function updatePageTitle(route, id) {
   const page = PAGES[route] || PAGES.home;
   document.getElementById('pageTitle').textContent = page.title;
-  const subtitle = route === 'home' ? greeting() : page.subtitle;
+  const subtitle = page.subtitle;
   document.getElementById('pageSubtitle').textContent = subtitle;
   document.title = `${page.title} · 星芽学堂`;
   if (route === 'plans' && id) document.getElementById('pageTitle').textContent = '计划详情';

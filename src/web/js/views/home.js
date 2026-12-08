@@ -61,94 +61,51 @@ export async function renderHome(root, ctx) {
   const greeting = greetingForChild(child.name);
   const todayStr = localToday();
   const quests = petState?.quests || [];
+  const todaySummary = todayItems.length
+    ? (pendingToday.length ? `接下来是「${esc(pendingToday[0].title)}」。` : '今天的安排都完成了。')
+    : '今天还没有安排，先生成一份两周计划。';
+  const warmthKindLabel = warmth ? ({ parent_warm: '给你的一句话', parent_humor: '轻松一下', parent_selfcare: '照顾自己' }[warmth.kind] || '给你的一句话') : '给你的一句话';
 
   root.innerHTML = `
-    <section class="home-hero">
+
+    <section class="home-hero home-hero-v2">
       <div class="home-hero-copy">
-        <div class="hero-eyebrow">每天一个小小冒险</div>
-        <h1 class="home-title">${esc(greeting)}，<br>今天也一起长大一点点。</h1>
-        <p class="home-sub">${todayItems.length
-          ? `今天有 ${todayItems.length} 个小活动，已完成 ${doneToday} 个。${pendingToday.length ? `接下来是「${esc(pendingToday[0].title)}」。` : '今天的计划完成啦，去和小伙伴庆祝一下吧。'}`
-          : '今天还没有排计划。花一分钟生成一份，或直接挑一个 15 分钟的活动开始。'}</p>
-        <div class="hero-pills">
-          <span class="pill primary">${esc(child.name)} · ${esc(childClassLabel(child.class_code))}</span>
-          <span class="pill">今天也在，就很好</span>
-          <span class="pill">${wallet.coins} 金币</span>
-          ${todayItems.length ? `<span class="pill mint">今天完成 ${doneToday} 个</span>` : ''}
-        </div>
+        <div class="hero-eyebrow">今天</div>
+        <h1 class="home-title">${esc(greeting)}，<br>今天做一件小事就好。</h1>
+        <p class="home-sub">${todaySummary}</p>
         <div class="hero-actions">
-          <a class="btn" href="${startHref}">${next ? '开始今天的学习' : '去选一节课'}</a>
-          <a class="btn ghost" href="#/plans">制定 / 调整计划</a>
-          <a class="btn ghost" href="#/child">儿童空间</a>
+          <a class="btn" href="${startHref}">${next ? '开始今天的学习' : '挑一节课'}</a>
+          <a class="btn ghost" href="#/plans">${todayItems.length ? '查看计划' : '生成计划'}</a>
         </div>
       </div>
-      <div class="pet-spotlight" id="petSpotlight" role="link" tabindex="0" aria-label="去看我的伙伴">
-        <div class="pet-bubble">${esc(petGreeting)}</div>
-        <div class="ps-stage">${pet ? petSvg(pet.species, pet.mood, pet.equipped, 150) : `<div style="display:flex;gap:4px">${petSvg('bunny', 'sad', [], 76)}${petSvg('fox', 'happy', [], 76)}${petSvg('dragon', 'excited', [], 76)}</div>`}</div>
-        <div class="ps-name">${pet ? esc(pet.name) : '领养一只小伙伴'}</div>
-        <div class="ps-meta">${pet ? `${esc(petLabel(pet.species))} · Lv.${pet.level} · ${esc(pet.moodLabel)}` : '喂食、玩耍、一起收集小星星'}</div>
-        ${pet ? '' : '<div class="ps-meta" style="margin-top:8px">点击领养</div>'}
-      </div>
+      <aside class="today-card">
+        <div class="card-title"><div><h3>今天</h3></div>${todayItems.length ? `<span class="pill">${doneToday}/${todayItems.length}</span>` : ''}</div>
+        ${todayItems.length ? `<ul class="today-list">${todayItems.slice(0, 3).map(item => `
+          <li class="today-row ${item.status === 'done' ? 'done' : ''}">
+            <a href="#/learn/${encodeURIComponent(item.lesson_id)}?planItem=${encodeURIComponent(item.id)}">
+              <strong>${esc(item.title)}</strong>
+              <span>${esc(item.subject_name)} · ${item.minutes} 分钟 · ${statusLabel(item.status)}</span>
+            </a>
+          </li>`).join('')}</ul>`
+          : `<div class="today-empty">今天还没有安排。<a href="#/plans">花一分钟生成计划</a></div>`}
+      </aside>
     </section>
 
-
-    <div class="home-grid">
-      <div class="home-main">
-        <section class="card">
-          <div class="card-title">
-            <div><h3>今日安排</h3><span class="hint">${esc(fmtDate(todayStr, 'relative'))} · ${todayItems.length} 个活动</span></div>
-            <a class="btn small ghost" href="#/plans">查看计划</a>
-          </div>
-          ${todayItems.length ? `<div class="today-plan">
-            ${todayItems.map(item => `
-              <a class="today-item ${item.status === 'done' ? 'done' : ''}" href="#/learn/${encodeURIComponent(item.lesson_id)}?planItem=${encodeURIComponent(item.id)}">
-                                <span class="meta"><strong>${esc(item.title)}</strong><small>${esc(item.subject_name)} · ${item.minutes} 分钟 · ${statusLabel(item.status)}</small></span>
-                <span class="go">${item.status === 'done' ? '已完成' : '开始'}</span>
-              </a>`).join('')}
-          </div>` : emptyState('', '今天还是空白的', '用两周计划把它填满，或直接挑一节课开始。', '<a class="btn small" href="#/plans">生成计划</a>')}
-        </section>
-
-        <section class="card">
-          <div class="card-title">
-            <div><h3>这一周的小脚步</h3></div>
-            <span class="pill mint">${metrics.activeDays} / 7 天有学习</span>
-          </div>
-          ${barChart(dashboard.series, { todayStr })}
-        </section>
-
-      </div>
-
-      <div class="home-side">
+    <div class="home-grid-v2">
+      <section class="card week-card">
+        <div class="card-title"><div><h3>这一周</h3><span class="hint">${metrics.activeDays} / 7 天有学习</span></div></div>
+        ${barChart(dashboard.series, { todayStr })}
+      </section>
+      <div class="home-aside-v2">
         <section class="warm-card" id="warmCard">
-          <div class="warm-pin"></div>
-          <div class="warm-kicker">${warmth ? ({ parent_warm: '给你的一句话', parent_humor: '轻松一下', parent_selfcare: '照顾自己' }[warmth.kind] || '给你的一句话') : '给你的一句话'}</div>
+          <div class="warm-kicker">${warmthKindLabel}</div>
           <p class="warm-text" aria-live="polite">${esc(warmth?.text || '今天不必做满分父母。你在场，就已经很重要。')}</p>
           <div class="warm-foot"><span>星芽树洞</span><button class="warm-refresh" id="refreshWarmth" type="button">换一句</button></div>
         </section>
-        <section class="card soft">
-          <div class="card-title"><div><h3>一点小发现</h3></div></div>
-          ${(dashboard.insights || []).map(insight => `
-            <div class="insight ${esc(insight.tone)}">
-              <span class="ico" aria-hidden="true"></span>
-              <div><strong>${esc(insight.title)}</strong><p>${esc(insight.text)}</p></div>
-            </div>`).join('')}
-        </section>
-
-        ${dashboard.nextLesson ? `<a class="next-card" href="#/learn/${encodeURIComponent(dashboard.nextLesson.id)}">
-          <span class="big" aria-hidden="true"></span>
-          <div><small>下一步建议</small><strong>${esc(dashboard.nextLesson.title)}</strong><small>${esc(dashboard.nextLesson.subject_name)} · ${dashboard.nextLesson.minutes} 分钟</small></div>
-          <span class="spacer"></span><span>→</span>
-        </a>` : ''}
-
-
-        <section class="card">
-          <div class="card-title"><div><h3>给家长的一封小信</h3><span class="hint">${latestReport ? `最近更新 ${esc(fmtDateTime(latestReport.created_at))}` : '还没有生成过'}</span></div></div>
-          ${latestReport ? `<p style="font-size:12.5px;line-height:1.75">${esc(latestReport.summary)}</p>
-            <div class="row" style="margin-top:10px"><span class="pill ${latestReport.metrics?.engine === 'llm-assisted' ? 'primary' : ''}">${latestReport.metrics?.engine === 'llm-assisted' ? 'AI 生成' : '数据驱动'}</span>
-            <a class="btn small ghost" href="#/account">更多报告</a></div>`
-            : `<p class="small muted">用一分钟看看孩子这一周的投入、学科均衡与计划坚持度。</p>`}
-          <button class="btn small soft full" id="genReport" type="button" style="margin-top:12px">生成${latestReport ? '新的' : '本周'}汇报</button>
-        </section>
+        <div class="home-mini">
+          <span>本周完成 ${metrics.completed} 个活动 · ${metrics.minutes} 分钟</span>
+          <a class="text-link" href="#/account">查看汇报</a>
+        </div>
       </div>
     </div>`;
 

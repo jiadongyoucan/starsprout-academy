@@ -99,7 +99,6 @@ export async function renderChild(root, ctx) {
           <p>如果只想玩一会儿，也可以。学习不差这三分钟。</p>
           <div class="kid-hero-actions">
             ${pet ? `<button class="kid-soft-btn" type="button" id="kidPlay">和伙伴玩一会儿</button>` : '<span class="kid-chip">请家长帮忙领养</span>'}
-            <button class="kid-soft-btn" type="button" id="kidMapJump2">看看这周安排</button>
           </div>
         </section>
       </div>

@@ -334,7 +334,7 @@ npm run a11y      # 可选：Accessibility Tree 命名审计
 - 残余差距关闭：`docs/reviews/17-residual-closure.md`
 - v1.7 方案/代码/终验：`docs/reviews/18-redesign-plan-review.md`、`19-v15-code-review.md`、`20-v15-final-acceptance.md`
 - v1.7 视觉评审：`docs/reviews/26-v17-visual-review.md`
-- 产品用户评审（3 轮 → PASS）：`docs/reviews/27-product-user-review-round1.md`、`28-product-user-review-round2.md`、`29-product-user-review-round3.md`
+- 产品用户评审（3 轮 → PASS）：`docs/reviews/27-product-user-review-round1.md`、`28-product-user-review-round2.md`、`29-product-user-review-round3.md`、`30-parent-home-clarity-review.md`
 - 本地技能来源与说明：`skills/README.md`
 
 启动后可直接访问 `http://localhost:8080/docs/`。
