@@ -2,7 +2,7 @@ import {
   bootstrap, clearSession, currentChild, logoutLocal, request, session, saveSession,
   setCurrentChild, childClassLabel,
 } from './api.js';
-import {
+import { friendlyError,
   badge, closeModal, emptyState, esc, fmtDate, fmtDateTime, logo, openModal, toast,
 } from './ui.js';
 import { renderHome } from './views/home.js';
@@ -124,8 +124,8 @@ function renderAuth(mode = 'login') {
           </div>
         </div>
         <div class="auth-float">
-          <div class="glass-card"><strong>智趣思维 · 小班</strong><small>今天：数字找朋友 · 18 分钟</small></div>
-          <div class="glass-card"><strong>本周计划完成 86%</strong><small>比上周多 12%，继续保持</small></div>
+          <div class="glass-card"><strong>示例 · 今日课程</strong><small>数字找朋友 · 小班 · 18 分钟</small></div>
+          <div class="glass-card"><strong>示例 · 本周计划</strong><small>每周 5 天 · 每天 25 分钟</small></div>
         </div>
       </section>
       <section class="auth-panel">
@@ -309,7 +309,7 @@ async function refreshPetChip() {
     state.petData = data;
     if (walletEl) {
       walletEl.hidden = false;
-      walletEl.innerHTML = `🪙 <b>${data.wallet?.coins || 0}</b>`;
+      walletEl.innerHTML = `<b>${data.wallet?.coins || 0}</b> 金币`;
     }
     if (moodEl) {
       moodEl.hidden = false;
@@ -321,8 +321,8 @@ async function refreshPetChip() {
       sideEl.innerHTML = pet
         ? `<div class="sp-row"><span class="sp-avatar">${petSvg(pet.species, pet.mood, pet.equipped, 52)}</span>
             <div><strong>${esc(pet.name)}</strong><small>${esc(pet.moodLabel)} · Lv.${pet.level}</small>
-            <span class="sp-coins">🪙 ${data.wallet?.coins || 0} · 去小窝</span></div></div>`
-        : `<div class="sp-row"><span class="sp-avatar">🐾</span><div><strong>遇见你的伙伴</strong><small>领养一只，让学习有陪伴</small><span class="sp-coins">去领养 →</span></div></div>`;
+            <span class="sp-coins">${data.wallet?.coins || 0} 金币 · 去小窝</span></div></div>`
+        : `<div class="sp-row"><span class="sp-avatar"></span><div><strong>遇见你的伙伴</strong><small>领养一只，让学习有陪伴</small><span class="sp-coins">去领养</span></div></div>`;
       sideEl.onclick = () => navigate('#/pet');
       sideEl.onkeydown = (event) => { if (event.key === 'Enter') navigate('#/pet'); };
       sideEl.tabIndex = 0;
@@ -383,7 +383,7 @@ async function renderRoute() {
     void refreshPetChip();
   } catch (error) {
     console.error(error);
-    view.innerHTML = `<div class="error-box">😥 ${esc(error.message || '页面加载失败')}
+    view.innerHTML = `<div class="error-box">${esc(friendlyError(error, '页面加载失败'))}
       <div class="actions"><button class="btn small ghost" type="button" id="retryView">重新加载</button></div></div>`;
     view.querySelector('#retryView')?.addEventListener('click', () => renderRoute());
   }
@@ -454,7 +454,7 @@ function openUserMenu() {
     ${staff ? '<a href="#/community?tab=review" data-menu-close>审核台</a>' : ''}
     ${role === 'admin' ? '<a href="#/admin" data-menu-close>管理后台</a>' : ''}
     <div class="menu-sep"></div>
-    <button type="button" id="menuLogout">↩️ 退出登录</button>`);
+    <button type="button" id="menuLogout">退出登录</button>`);
   document.getElementById('menuLogout').addEventListener('click', async () => {
     closeMenu();
     try { await request('/api/auth/logout', { method: 'POST' }); } catch { /* ignore */ }
@@ -496,7 +496,7 @@ function bindShellEvents() {
       ${['teacher', 'admin'].includes(session.user?.role) ? '<a href="#/community?tab=review" data-menu-close>审核台</a>' : ''}
       ${session.user?.role === 'admin' ? '<a href="#/admin" data-menu-close>管理后台</a>' : ''}
       <div class="menu-sep"></div>
-      <button type="button" id="mobileAddChild">➕ 添加孩子档案</button>`);
+      <button type="button" id="mobileAddChild">添加孩子档案</button>`);
     document.getElementById('mobileAddChild')?.addEventListener('click', () => { closeMenu(); openChildModal(); });
   });
   window.addEventListener('hashchange', () => void renderRoute());

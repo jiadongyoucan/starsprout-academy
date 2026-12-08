@@ -217,12 +217,12 @@ export function barChart(series, { todayStr = '' } = {}) {
 }
 
 export function emptyState(emoji, title, text, actionHtml = '') {
-  return `<div class="empty"><div class="big">${emoji}</div><strong>${esc(title)}</strong><p>${esc(text)}</p>${actionHtml ? `<div class="actions" style="justify-content:center">${actionHtml}</div>` : ''}</div>`;
+  return `<div class="empty">${emoji ? `<div class="big">${emoji}</div>` : ''}<strong>${esc(title)}</strong><p>${esc(text)}</p>${actionHtml ? `<div class="actions" style="justify-content:center">${actionHtml}</div>` : ''}</div>`;
 }
 
 export function errorState(error, retryId = '') {
   const message = error instanceof ApiError ? error.message : (error?.message || '加载失败');
-  return `<div class="error-box">😥 ${esc(message)}${retryId ? `<div class="actions"><button class="btn small ghost" id="${retryId}" type="button">重新加载</button></div>` : ''}</div>`;
+  return `<div class="error-box">${esc(friendlyError(message))}${retryId ? `<div class="actions"><button class="btn small ghost" id="${retryId}" type="button">重新加载</button></div>` : ''}</div>`;
 }
 
 export function loading(label = '正在加载…') {
@@ -371,4 +371,28 @@ export function avatarHtml(person, className = 'avatar', size = '') {
   const style = size ? ` style="width:${size}px;height:${size}px"` : '';
   if (person?.avatar) return `<span class="${className} avatar-image"${style}><img src="${esc(person.avatar)}" alt="${esc(person.name || '头像')}"></span>`;
   return `<span class="${className}"${style}>${esc((person?.name || '星').slice(0, 1))}</span>`;
+}
+
+/** Map server codes to one human sentence. Keep the raw message in console. */
+export function friendlyError(error, fallback = '暂时打不开，稍后再试') {
+  const code = error?.code || '';
+  const map = {
+    NETWORK: '网络不稳定，请检查连接后再试',
+    UNAUTHORIZED: '登录已过期，请重新登录',
+    FORBIDDEN: '这里需要家长权限',
+    NOT_FOUND: '内容不存在或已移除',
+    RATE_LIMITED: '操作太快了，请稍后再试',
+    VALIDATION_ERROR: '有内容需要修改，请检查后重试',
+    ACCOUNT_DISABLED: '账号已停用，请联系管理员',
+    PASSWORD_CHANGE_REQUIRED: '请先修改密码',
+    INVALID_PASSWORD: '密码不正确，请重新输入',
+    PET_NOT_FOUND: '还没有伙伴，先领养一只',
+    CHILD_NOT_FOUND: '孩子档案不存在',
+    SANDBOX_DISABLED: '这个功能未开启',
+  };
+  return map[code] || error?.message || fallback;
+}
+
+export function errorBox(error, retryId = 'retry', retryLabel = '重试') {
+  return `<div class="error-box">${esc(friendlyError(error))}<div class="actions"><button class="btn small ghost" id="${retryId}" type="button">${esc(retryLabel)}</button></div></div>`;
 }

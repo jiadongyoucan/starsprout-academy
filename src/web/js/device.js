@@ -1,4 +1,4 @@
-import { celebrate, esc, fmtDate, fmtDateTime, loading, localToday, openModal, toast, weekday } from './ui.js';
+import { celebrate, esc, friendlyError, fmtDate, fmtDateTime, loading, localToday, openModal, toast, weekday } from './ui.js';
 import { petSvg } from './assets.js';
 import { lessonBlocksMarkup, mountLessonInteractions } from './views/learn.js';
 
@@ -276,7 +276,7 @@ async function renderHome() {
       document.querySelectorAll('[data-photo]').forEach(button => { button.disabled = true; button.textContent = '还没准备好'; });
     }
   } catch (error) {
-    app().innerHTML = `<div class="device-pair"><div class="device-pair-card"><div class="big">😥</div><h1>暂时打不开</h1><p>${esc(error.message)}</p><button class="btn" type="button" id="retryHome">重试</button></div></div>`;
+    app().innerHTML = `<div class="device-pair"><div class="device-pair-card"><h1>暂时打不开</h1><p>${esc(friendlyError(error))}</p><button class="btn" type="button" id="retryHome">重试</button></div></div>`;
     document.getElementById('retryHome')?.addEventListener('click', () => renderHome());
   }
 }

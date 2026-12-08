@@ -1,5 +1,5 @@
 import { currentChild, request, session } from '../api.js';
-import { celebrate, esc, loading, subjectMeta, toast } from '../ui.js';
+import { friendlyError, celebrate, esc, loading, subjectMeta, toast } from '../ui.js';
 import { petSvg } from '../assets.js';
 
 const NOTE_FREQ = { C4: 261.63, D4: 293.66, E4: 329.63, F4: 349.23, G4: 392.0, A4: 440.0, B4: 493.88, C5: 523.25 };
@@ -61,7 +61,7 @@ export async function renderLearn(root, ctx) {
   try {
     data = await request(`/api/curriculum/lessons/${encodeURIComponent(ctx.id)}?childId=${encodeURIComponent(child.id)}`);
   } catch (error) {
-    root.innerHTML = `<div class="error-box">😥 ${esc(error.message)}<div class="actions"><a class="btn small ghost" href="${backHref}">${kidMode ? '回儿童空间' : '返回课程'}</a></div></div>`;
+    root.innerHTML = `<div class="error-box">${esc(friendlyError(error))}<div class="actions"><a class="btn small ghost" href="${backHref}">${kidMode ? '回儿童空间' : '返回课程'}</a></div></div>`;
     return;
   }
   const lesson = data.lesson;

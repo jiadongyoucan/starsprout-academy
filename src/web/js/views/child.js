@@ -5,7 +5,7 @@ import { moodLine, petSvg } from '../assets.js';
 export async function renderChild(root, ctx) {
   const child = currentChild();
   if (!child) {
-    root.innerHTML = emptyState('🧒', '先请家长添加孩子档案', '伙伴和冒险都在等你。', '<a class="btn" href="#/home">回家长空间</a>');
+    root.innerHTML = emptyState('', '先请家长添加孩子档案', '伙伴和冒险都在等你。', '<a class="btn" href="#/home">回家长空间</a>');
     return;
   }
   root.innerHTML = loading('正在把今天的冒险铺好…');
@@ -19,7 +19,7 @@ export async function renderChild(root, ctx) {
       request(`/api/warmth?audience=child&context=child&childId=${encodeURIComponent(child.id)}`).catch(() => null),
     ]);
   } catch (error) {
-    root.innerHTML = `<div class="kid-error">😥 ${esc(error.message)}<div><button class="btn" id="kidRetry">再试一次</button></div></div>`;
+    root.innerHTML = `<div class="kid-error">${esc(friendlyError(error))}<div><button class="btn" id="kidRetry">再试一次</button></div></div>`;
     root.querySelector('#kidRetry').addEventListener('click', () => renderChild(root, ctx));
     return;
   }
@@ -30,8 +30,7 @@ export async function renderChild(root, ctx) {
     try {
       const detail = await request(`/api/plans/${encodeURIComponent(active.id)}`);
       const today = localToday();
-      items = (detail.items || []).filter(item => item.date >= today).slice(0, 3);
-      if (!items.length) items = (detail.items || []).filter(item => item.status !== 'done').slice(0, 3);
+      items = (detail.items || []).filter(item => item.date === today).slice(0, 3);
     } catch { /* a plan can be archived while opening */ }
   }
   if (!items.length) items = [];
@@ -52,13 +51,13 @@ export async function renderChild(root, ctx) {
     </div>
     <header class="kid-top">
       <button class="kid-parent-link" id="kidExit" type="button">← 家长空间</button>
-      <div class="kid-top-badge">今日小冒险</div>
+      <div class="kid-top-badge">小小冒险</div>
       <div class="kid-top-right"><span>🏅 ${stickers.length} 张贴纸</span></div>
     </header>
     <main class="kid-main">
       <section class="kid-hero">
         <div class="kid-hello">
-          <div class="kid-eyebrow">你好，${esc(child.name)}</div>
+          <div class="kid-eyebrow">今天</div>
           <h1>${esc(greeting)}，<br>今天想去哪里冒险？</h1>
           <p>${items.length ? `有 ${items.length} 个小站等着你。完成一个，就盖一个印章。` : '今天没有安排，也可以随便挑一件喜欢的事做。'}</p>
           <div class="kid-hero-actions">
@@ -77,7 +76,7 @@ export async function renderChild(root, ctx) {
       </section>
 
       <section class="kid-map-card">
-        <div class="kid-map-head"><div><span class="kid-eyebrow">今天的小站</span><h2>今天的三个小站</h2></div><span class="kid-progress-pill">${completed}/${items.length || 0} 个印章</span></div>
+        <div class="kid-map-head"><div><span class="kid-eyebrow">今天的小站</span><h2>三个小站</h2></div><span class="kid-progress-pill">${completed}/${items.length || 0} 个印章</span></div>
         ${items.length ? `<div class="kid-path">
           ${items.map((item, i) => `<a class="kid-stop ${item.status === 'done' ? 'done' : ''}" href="#/learn/${encodeURIComponent(item.lesson_id)}?planItem=${encodeURIComponent(item.id)}&kid=1">
             <span class="kid-stop-num">${item.status === 'done' ? '✓' : i + 1}</span>
@@ -85,7 +84,7 @@ export async function renderChild(root, ctx) {
             <span class="kid-stop-copy"><strong>${esc(item.title)}</strong><small>${esc(item.subject_name || ({ thinking: '智趣思维', english: '英语', piano: '钢琴', hanzi: '汉字', montessori: '蒙氏工作' }[item.subject_code] || '小活动'))} · ${item.minutes} 分钟</small></span>
             <span class="kid-stop-go">${item.status === 'done' ? '再玩一次' : '出发 →'}</span>
           </a>`).join('')}
-        </div>` : `<div class="kid-empty-map"><span>🌈</span><p>今天的地图还是空白的。去挑一个喜欢的活动，就是冒险的开始。</p><button class="kid-big-btn small" type="button" id="kidNoPlanPlay">和伙伴玩一会儿</button></div>`}
+        </div>` : `<div class="kid-empty-map"><span>🌈</span><p>地图还是空白的。去挑一个喜欢的活动，就是冒险的开始。</p><button class="kid-big-btn small" type="button" id="kidNoPlanPlay">和伙伴玩一会儿</button></div>`}
         <p class="kid-map-note">做不完也没关系。地图不会跑掉，明天还可以接着走。</p>
       </section>
 

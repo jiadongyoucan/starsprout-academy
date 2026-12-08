@@ -1,5 +1,5 @@
 import { currentChild, childClassLabel, request } from '../api.js';
-import { emptyState, esc, loading, subjectMeta, toast } from '../ui.js';
+import { friendlyError, emptyState, esc, loading, subjectMeta, toast } from '../ui.js';
 
 const LEVELS = [
   { code: 'nursery', name: '托班', age: '2–3 岁' },
@@ -12,7 +12,7 @@ const SUBJECT_ORDER = ['thinking', 'english', 'piano', 'hanzi', 'montessori'];
 export async function renderCurriculum(root, ctx) {
   const child = currentChild();
   if (!child) {
-    root.innerHTML = emptyState('🧒', '还没有孩子档案', '添加孩子后，课程会按学段自动适配。', '<a class="btn" href="#/home">去添加</a>');
+    root.innerHTML = emptyState('', '还没有孩子档案', '添加孩子后，课程会按学段自动适配。', '<a class="btn" href="#/home">去添加</a>');
     return;
   }
   let classCode = child.class_code;
@@ -40,7 +40,7 @@ export async function renderCurriculum(root, ctx) {
         <div class="row between top" style="margin-bottom:16px">
           <div>
             <div class="eyebrow">体系化课程</div>
-            <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">一张完整的成长地图</h2>
+            <h2 style="font-size:20px;letter-spacing:-.01em;margin-top:2px">课程地图</h2>
             <p class="muted small" style="margin-top:4px">${esc(child.name)} · ${esc(childClassLabel(child.class_code))}在读。每个学科都由「单元 → 课时」螺旋上升，前置关系清晰。</p>
           </div>
           <div class="row">
@@ -86,7 +86,7 @@ export async function renderCurriculum(root, ctx) {
               </div>
             </button>`;
           }).join('')}
-        </div>` : emptyState('📚', '这个模块还没有课程', '切换其他模块，或稍后同步公开课源。')}
+        </div>` : emptyState('', '这个模块还没有课程', '切换其他模块，或稍后同步公开课源。')}
 
         <section class="section">
           <div class="section-head">
@@ -120,7 +120,7 @@ export async function renderCurriculum(root, ctx) {
         await showDetail(btn.dataset.framework, classCode, frameworks);
       }));
     } catch (error) {
-      root.innerHTML = `<div class="error-box">😥 ${esc(error.message)}<div class="actions"><button class="btn small ghost" id="curRetry">重新加载</button></div></div>`;
+      root.innerHTML = `<div class="error-box">${esc(friendlyError(error))}<div class="actions"><button class="btn small ghost" id="curRetry">重新加载</button></div></div>`;
       root.querySelector('#curRetry').addEventListener('click', () => showList({ busy: true }));
     }
   }
@@ -182,7 +182,7 @@ export async function renderCurriculum(root, ctx) {
       root.querySelector('#backCur').addEventListener('click', () => void showList());
     } catch (error) {
       toast(error.message, 'error');
-      root.innerHTML = `<div class="error-box">😥 ${esc(error.message)}<div class="actions"><button class="btn small ghost" id="backCur2">返回课程地图</button></div></div>`;
+      root.innerHTML = `<div class="error-box">${esc(friendlyError(error))}<div class="actions"><button class="btn small ghost" id="backCur2">返回课程地图</button></div></div>`;
       root.querySelector('#backCur2').addEventListener('click', () => void showList());
     }
   }

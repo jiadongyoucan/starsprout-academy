@@ -1,10 +1,10 @@
 import { request, session } from '../api.js';
-import {
+import { friendlyError,
   badge, emptyState, esc, fmtDateTime, loading, mdLite, openModal, relativeTime, statusText, toast,
 } from '../ui.js';
 
 const TYPE_LABEL = { insight: '学习心得', course: '好课程', question: '提问' };
-const TYPE_ICON = { insight: '🌿', course: '📚', question: '❓' };
+const TYPE_ICON = { insight: '', course: '', question: '' };
 
 export async function renderCommunity(root, ctx) {
   const staff = ['teacher', 'admin'].includes(session.user?.role);
@@ -13,13 +13,13 @@ export async function renderCommunity(root, ctx) {
     <div class="row between top" style="margin-bottom:16px">
       <div>
         <div class="eyebrow">家园社区</div>
-        <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">真实经验，比广告更值得看</h2>
+        <h2 style="font-size:20px;letter-spacing:-.01em;margin-top:2px">家园社区</h2>
         <p class="muted small" style="margin-top:4px">课程与心得都需审核；健康、相关、可追溯。看到不适内容可以举报。</p>
       </div>
       <button class="btn" id="composePost" type="button">＋ 发布</button>
     </div>
     <div class="tabs">
-      <button type="button" data-tab="feed" class="${initial === 'feed' ? 'active' : ''}">🌿 广场</button>
+      <button type="button" data-tab="feed" class="${initial === 'feed' ? 'active' : ''}">广场</button>
       <button type="button" data-tab="mine" class="${initial === 'mine' ? 'active' : ''}">我的发布</button>
       ${staff ? `<button type="button" data-tab="review" class="${initial === 'review' ? 'active' : ''}">🛡️ 审核台</button>` : ''}
     </div>
@@ -43,7 +43,7 @@ export async function renderCommunity(root, ctx) {
       else if (tab === 'mine') await loadMine();
       else await loadReview();
     } catch (error) {
-      body.innerHTML = `<div class="error-box">😥 ${esc(error.message)}<div class="actions"><button class="btn small ghost" id="comRetry">重试</button></div></div>`;
+      body.innerHTML = `<div class="error-box">${esc(friendlyError(error))}<div class="actions"><button class="btn small ghost" id="comRetry">重试</button></div></div>`;
       body.querySelector('#comRetry').addEventListener('click', () => loadTab(tab));
     }
   }
@@ -59,7 +59,7 @@ export async function renderCommunity(root, ctx) {
         <span class="tiny muted">仅展示审核通过的内容</span>
       </div>
       ${posts.length ? `<div class="post-grid">${posts.map(postCard).join('')}</div>`
-        : emptyState('🌿', '还没有通过审核的分享', '发布第一条学习心得，审核通过后会出现在这里。', '<button class="btn" type="button" id="emptyCompose">写一条</button>')}`;
+        : emptyState('', '还没有通过审核的分享', '发布第一条学习心得，审核通过后会出现在这里。', '<button class="btn" type="button" id="emptyCompose">写一条</button>')}`;
     body.querySelector('#emptyCompose')?.addEventListener('click', () => openComposer());
     bindPostCards(posts);
     body.querySelectorAll('[data-type]').forEach(button => button.addEventListener('click', () => {
@@ -73,7 +73,7 @@ export async function renderCommunity(root, ctx) {
       <div class="post-head">
         <span class="avatar small">${esc((post.author_name || '家').slice(0, 1))}</span>
         <span>${esc(post.author_name)}</span><span>·</span><span>${esc(relativeTime(post.published_at || post.created_at))}</span>
-        <span class="spacer"></span><span class="pill tiny">${TYPE_ICON[post.type] || '🌿'} ${esc(TYPE_LABEL[post.type] || post.type)}</span>
+        <span class="spacer"></span><span class="pill tiny">${esc(TYPE_LABEL[post.type] || post.type)}</span>
       </div>
       <h3>${esc(post.title)}</h3>
       <p>${esc(post.content)}</p>
@@ -167,7 +167,7 @@ export async function renderCommunity(root, ctx) {
           <button type="button" data-edit-post="${esc(post.id)}">编辑</button>
           <button type="button" data-delete-post="${esc(post.id)}">删除</button></div>
       </article>`).join('')}</div>`
-        : emptyState('📝', '还没有发布', '把最近有效的一次亲子共学写下来，也许正好帮到另一个家庭。', '<button class="btn" type="button" id="emptyMine">写第一条</button>')}`;
+        : emptyState('', '还没有发布', '把最近有效的一次亲子共学写下来，也许正好帮到另一个家庭。', '<button class="btn" type="button" id="emptyMine">写第一条</button>')}`;
     body.querySelector('#mineCompose')?.addEventListener('click', () => openComposer());
     body.querySelector('#emptyMine')?.addEventListener('click', () => openComposer());
     body.querySelectorAll('[data-edit-post]').forEach(button => {

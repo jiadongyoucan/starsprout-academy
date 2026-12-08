@@ -166,3 +166,16 @@ table th { text-transform: none; letter-spacing: 0; }
 .nav-link { min-height: 44px; display: flex; align-items: center; }
 .bottom-nav a { min-height: 48px; }
 .auth-headline em { font-style: normal; color: inherit; }
+
+/* 剩余渐变清理：所有承载内容的容器都回到纯色 */
+.home-hero, .card, .card.soft, .warm-card, .next-card, .side-pet, .side-tip, .milestone-card, .pet-coin-card, .subject-card, .unit-head, .story-text, .block, .celebrate-card {
+  background: var(--surface) !important;
+  background-image: none !important;
+}
+.side-pet .sp-avatar, .room-sun, .room-rug, .pet-room::after, .home-hero::before, .warm-card::after {
+  background: var(--surface-2) !important;
+  background-image: none !important;
+}
+.bar, .bar.today { background: var(--line) !important; background-image: none !important; }
+.bar.today { background: var(--primary) !important; }
+.next-card { border-color: var(--line); }

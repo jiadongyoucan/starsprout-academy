@@ -1,6 +1,6 @@
 import { currentChild, request } from '../api.js';
-import {
-  badge, emptyState, esc, fmtDateTime, loading, mdLite, openModal, relativeTime, toast,
+import { friendlyError,
+  badge, confirmDialog, emptyState, esc, fmtDateTime, loading, mdLite, openModal, relativeTime, toast,
 } from '../ui.js';
 
 const KIND_LABEL = { planner: '计划助手', tutor: '陪学助手', expert: '专家' };
@@ -23,7 +23,7 @@ export async function renderAgent(root, ctx) {
     models = results[1].models || [];
     experts = results[2];
   } catch (error) {
-    root.innerHTML = `<div class="error-box">😥 ${esc(error.message)}<div class="actions"><button class="btn small ghost" id="agentRetry">重试</button></div></div>`;
+    root.innerHTML = `<div class="error-box">${esc(friendlyError(error))}<div class="actions"><button class="btn small ghost" id="agentRetry">重试</button></div></div>`;
     root.querySelector('#agentRetry').addEventListener('click', () => renderAgent(root, ctx));
     return;
   }
@@ -37,8 +37,8 @@ export async function renderAgent(root, ctx) {
   }
   const child = currentChild();
   const modelLabel = (ref) => {
-    if (!ref || ref === 'default') return models.find(m => m.isDefault)?.name || '本地规则引擎';
-    return models.find(m => m.id === ref)?.name || (ref === 'local' ? '本地规则引擎' : ref);
+    if (!ref || ref === 'default') return models.find(m => m.isDefault)?.name || '内置排课';
+    return models.find(m => m.id === ref)?.name || (ref === 'local' ? '内置排课' : ref);
   };
 
   root.innerHTML = `
@@ -46,7 +46,7 @@ export async function renderAgent(root, ctx) {
       <aside class="agent-panel agent-panel-side">
         <div class="agent-panel-head">
           <h3>创作</h3>
-          <button class="icon-btn" id="newSession" type="button" aria-label="新建创作" style="width:30px;height:30px">＋</button>
+          <button class="icon-btn" id="newSession" type="button" aria-label="新建创作" >＋</button>
         </div>
         <div class="agent-panel-body" id="sessionList">
           ${sessions.length ? sessions.map(item => `
@@ -67,7 +67,7 @@ export async function renderAgent(root, ctx) {
             <strong>${detail ? esc(detail.title) : '新的创作'}</strong>
             <small>${detail ? `${esc(detail.expert?.name || KIND_LABEL[detail.agent_kind] || '创作中心')} · ${esc(modelLabel(detail.model))}` : '选择已有创作，或新建'}</small>
           </div>
-          <button class="icon-btn agent-mobile-sessions" type="button" data-sessions-open aria-label="创作列表" style="width:34px;height:34px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h18M3 12h18M3 18h12"/></svg></button>
+          <button class="icon-btn agent-mobile-sessions" type="button" data-sessions-open aria-label="创作列表" ><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M3 6h18M3 12h18M3 18h12"/></svg></button>
           ${detail ? '<button class="btn small ghost" id="deleteSession" type="button">删除</button>' : ''}
           <button class="btn small ghost" id="contextToggle" type="button">工具</button>
           <a class="btn small ghost" href="#/registry">专家与技能</a>
@@ -79,7 +79,7 @@ export async function renderAgent(root, ctx) {
           </div>
           <textarea id="chatInput" placeholder="${detail ? '说说你想要的课程、计划或想了解的进展…' : '先新建一个创作，再开始对话'}" ${detail ? '' : 'disabled'}></textarea>
           <div class="composer-actions">
-            <span class="tiny muted">Enter 发送 · Shift+Enter 换行${models.some(m => m.configured) ? '' : ' · 未配置 AI 时使用本地规则引擎'}</span>
+            <span class="tiny muted">Enter 发送 · Shift+Enter 换行${models.some(m => m.configured) ? '' : ' · 未配置 AI 时使用内置排课'}</span>
             <button class="btn small" id="sendMessage" type="button" ${detail ? '' : 'disabled'}>发送</button>
           </div>
         </div>
@@ -87,9 +87,8 @@ export async function renderAgent(root, ctx) {
 
       <aside class="agent-panel agent-panel-side" id="contextPanel" role="dialog" aria-modal="true" aria-label="创作工具">
         <div class="context-tabs">
-          <button type="button" class="active" data-context="memory">记忆</button>
-          <button type="button" data-context="files">工作区</button>
-          <button type="button" data-context="sandbox">沙箱</button>
+          <button type="button" class="active" data-context="memory">记住的话</button>
+          <button type="button" data-context="files">我的文件</button>
           <button type="button" data-context-close aria-label="关闭" style="flex:0;padding:0 10px">✕</button>
         </div>
         <div class="context-body" id="contextBody"></div>
@@ -216,6 +215,8 @@ export async function renderAgent(root, ctx) {
                 } catch (error) { toast(error.message, 'error'); }
               });
               modal.querySelector('#deleteFile')?.addEventListener('click', async () => {
+                const ok = await confirmDialog({ title: '删除这个文件', message: '删除后无法恢复。', confirmText: '删除', danger: true });
+                if (!ok) return;
                 try {
                   await request(`/api/agent/sessions/${encodeURIComponent(detail.id)}/files/${encodeURIComponent(file.id)}`, { method: 'DELETE' });
                   close(); toast('文件已删除', 'success'); await loadContext('files');
@@ -309,24 +310,17 @@ console.log("两周总时长", days * minutes, "分钟");
   function openNewSession() {
     openModal({
       title: '新建创作',
-      subtitle: '选择角色与模型；专家会注入对应人格与技能',
+      subtitle: '选一个角色，开始写计划、教案或进度汇报',
       body: `<form id="newSessionForm">
         <div class="field"><label>会话标题（可选）</label><input class="input" name="title" maxlength="40" placeholder="例如：米粒的英语周计划"></div>
-        <div class="form-row">
-          <div class="field"><label>创作角色</label><select class="select" name="agentKind">
+        <div class="field"><label>创作角色</label><select class="select" name="agentKind">
             <option value="planner">计划规划师</option><option value="tutor">陪学导师</option><option value="expert">专家</option>
           </select></div>
-          <div class="field"><label>模型</label><select class="select" name="model">
-            <option value="default">默认模型${models.some(m => m.configured) ? '' : '（本地规则）'}</option>
-            ${models.map(model => `<option value="${esc(model.id)}">${esc(model.name)} · ${esc(model.model)}</option>`).join('')}
-            <option value="local">仅本地规则引擎</option>
-          </select></div>
-        </div>
         <div class="field"><label>专家（可选）</label><select class="select" name="expertId">
           <option value="">不绑定专家</option>
           ${experts.map(expert => `<option value="${esc(expert.id)}">${esc(expert.name)} · ${esc(expert.title)}</option>`).join('')}
         </select></div>
-        <p class="form-hint">专家可以发布并共享；使用他人发布的专家前需先安装。公开内容都经过审核。</p>
+        
       </form>`,
       footer: `<button class="btn ghost" data-close type="button">取消</button><button class="btn" id="createSession" type="button">创建会话</button>`,
       onMount(modal, close) {
@@ -391,8 +385,9 @@ console.log("两周总时长", days * minutes, "分钟");
     input.style.height = `${Math.min(160, input.scrollHeight)}px`;
   });
   root.querySelector('#sendMessage')?.addEventListener('click', () => void sendMessage());
-  root.querySelector('#deleteSession')?.addEventListener('click', () => {
-    if (!confirm('删除这个会话？工作区中的草稿也会一起删除。')) return;
+  root.querySelector('#deleteSession')?.addEventListener('click', async () => {
+    const ok = await confirmDialog({ title: '删除这份创作', message: '删除后，对话和我的文件会一起删除。', confirmText: '删除', danger: true });
+    if (!ok) return;
     request(`/api/agent/sessions/${encodeURIComponent(detail.id)}`, { method: 'DELETE' })
       .then(() => { toast('创作已删除', 'success'); ctx.navigate('#/creation'); })
       .catch(error => toast(error.message, 'error'));

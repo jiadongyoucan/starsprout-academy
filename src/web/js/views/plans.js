@@ -1,5 +1,5 @@
 import { currentChild, childClassLabel, request, session } from '../api.js';
-import {
+import { friendlyError,
   badge, celebrate, emptyState, esc, fmtDate, fmtDateTime, loading, localToday, openModal, statusText, subjectMeta, toast, weekday,
 } from '../ui.js';
 import { petSvg } from '../assets.js';
@@ -7,7 +7,7 @@ import { petSvg } from '../assets.js';
 export async function renderPlans(root, ctx) {
   const child = currentChild();
   if (!child) {
-    root.innerHTML = emptyState('🧒', '先添加孩子档案', '计划需要绑定一个孩子。', '<a class="btn" href="#/home">回首页</a>');
+    root.innerHTML = emptyState('', '先添加孩子档案', '计划需要绑定一个孩子。', '<a class="btn" href="#/home">回首页</a>');
     return;
   }
   root.innerHTML = loading('正在整理计划…');
@@ -19,7 +19,7 @@ export async function renderPlans(root, ctx) {
       request('/api/reminders/upcoming').catch(() => []),
     ]);
   } catch (error) {
-    root.innerHTML = `<div class="error-box">😥 ${esc(error.message)}<div class="actions"><button class="btn small ghost" id="planRetry">重试</button></div></div>`;
+    root.innerHTML = `<div class="error-box">${esc(friendlyError(error))}<div class="actions"><button class="btn small ghost" id="planRetry">重试</button></div></div>`;
     root.querySelector('#planRetry').addEventListener('click', () => renderPlans(root, ctx));
     return;
   }
@@ -28,12 +28,12 @@ export async function renderPlans(root, ctx) {
     <div class="row between top" style="margin-bottom:18px">
       <div>
         <div class="eyebrow">计划与纠偏</div>
-        <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">把一周排明白，就不用每天纠结</h2>
+        <h2 style="font-size:20px;letter-spacing:-.01em;margin-top:2px">学习计划</h2>
         <p class="muted small" style="margin-top:4px">为 ${esc(child.name)}（${esc(childClassLabel(child.class_code))}）按已完成进度排课；逾期可一键顺延。</p>
       </div>
       <div class="row">
         <button class="btn ghost" id="manualPlan" type="button">手动创建</button>
-        <button class="btn" id="newPlan" type="button">✨ 生成两周计划</button>
+        <button class="btn" id="newPlan" type="button">生成两周计划</button>
       </div>
     </div>
 
@@ -45,7 +45,7 @@ export async function renderPlans(root, ctx) {
               <div>
                 <div class="row" style="gap:8px;margin-bottom:5px">
                   ${badge(plan.status)}
-                  <span class="pill">${plan.engine === 'ai-assisted' ? 'AI 辅助生成' : plan.engine === 'local-rules' ? '本地规则生成' : '家长创建'}</span>
+                  <span class="pill">${plan.engine === 'ai-assisted' ? 'AI 辅助' : plan.engine === 'local-rules' ? '内置排课' : '家长创建'}</span>
                   ${plan.engine === 'ai-assisted' ? '' : ''}
                 </div>
                 <h3>${esc(plan.title)}</h3>
@@ -59,18 +59,17 @@ export async function renderPlans(root, ctx) {
             <div class="plan-meta">
               <span class="pill">${esc(fmtDate(plan.start_date))} – ${esc(fmtDate(plan.end_date))}</span>
               <span class="pill">每周 ${plan.days_per_week} 天 · 每天 ${plan.minutes_per_day} 分钟</span>
-              <span class="pill">${plan.done}/${plan.total} 项已完成</span>
-              ${plan.missed ? `<span class="pill rose">${plan.missed} 项逾期</span>` : ''}
+                            ${plan.missed ? `<span class="pill rose">${plan.missed} 项逾期</span>` : ''}
             </div>
             <div class="progress"><i style="width:${plan.progressPercent}%;background:${plan.status === 'archived' ? '#a8a29e' : 'var(--primary)'}"></i></div>
             <div class="row between">
-              <span class="tiny muted">到期完成率 ${plan.adherence}% · 已投入 ${plan.minutesDone} 分钟</span>
+              <span class="tiny muted">已投入 ${plan.minutesDone} 分钟</span>
               <div class="row">
                 ${plan.status === 'draft' ? `<button class="btn small" type="button" data-activate="${esc(plan.id)}">激活计划</button>` : ''}
                 <a class="btn small ghost" href="#/plans/${encodeURIComponent(plan.id)}">查看安排</a>
               </div>
             </div>
-          </article>`).join('') : emptyState('🗓️', '还没有学习计划', '生成一份两周计划，或从手动创建开始。系统会跳过已完成课时并均衡五个学科。', '<button class="btn" id="emptyNewPlan" type="button">生成两周计划</button>')}
+          </article>`).join('') : emptyState('', '还没有学习计划', '生成一份两周计划，或从手动创建开始。系统会跳过已完成课时并均衡五个学科。', '<button class="btn" id="emptyNewPlan" type="button">生成两周计划</button>')}
       </div>
 
       <div class="stack">
@@ -84,15 +83,15 @@ export async function renderPlans(root, ctx) {
         </section>
         <section class="card">
           <div class="card-title"><h3>为什么需要计划</h3></div>
-          <div class="insight"><span class="ico">🎯</span><div><strong>少做选择</strong><p>每天打开就知道学什么，降低家长和孩子的决策成本。</p></div></div>
-          <div class="insight"><span class="ico">🌿</span><div><strong>允许被打断</strong><p>没完成不等于失败；一键顺延到空白日，比整周放弃更有效。</p></div></div>
-          <div class="insight"><span class="ico">📊</span><div><strong>有据可依</strong><p>计划、进度与周报使用同一份真实数据，不编造分数。</p></div></div>
+          <div class="insight"><span class="ico" aria-hidden="true"></span><div><strong>少做选择</strong><p>每天打开就知道学什么，降低家长和孩子的决策成本。</p></div></div>
+          <div class="insight"><span class="ico" aria-hidden="true"></span><div><strong>允许被打断</strong><p>没完成不等于失败；一键顺延到空白日，比整周放弃更有效。</p></div></div>
+          <div class="insight"><span class="ico" aria-hidden="true"></span><div><strong>有据可依</strong><p>计划、进度与周报使用同一份真实数据，不编造分数。</p></div></div>
         </section>
         <section class="card">
           <div class="card-title"><h3>AI 能力说明</h3></div>
           <p class="small muted">${ctx.meta?.ai?.configured
             ? '已配置大模型：生成计划时会用真实课程与进度做约束，AI 只补充个性化理由，不接触其他家庭数据。'
-            : '当前未配置 AI 密钥，使用本地规则引擎：同样按课程顺序、已完成进度和时长约束排课，并可随时升级为大模型。'}</p>
+            : '当前未配置 AI 密钥，使用内置排课：同样按课程顺序、已完成进度和时长约束排课，并可随时升级为大模型。'}</p>
         </section>
       </div>
     </div>`;
@@ -137,12 +136,12 @@ export function openPlanModal({ mode, child, meta, onDone }) {
         <textarea class="input" name="${isAI ? 'goal' : 'notes'}" maxlength="200" placeholder="${isAI ? '例如：英语听说优先，同时别落下思维' : '例如：周三和周六没有时间'}"></textarea>
       </div>
       ${!isAI ? '' : `<div class="ai-note">${meta?.ai?.configured
-        ? 'AI 会基于真实数据补全个性化说明；若 AI 不可用会自动降级为本地规则引擎，不会中断生成。'
-        : '当前为本地规则引擎：按课程顺序、已完成进度、学科均衡与每日时长排课。配置 AI 密钥后可获得个性化说明。'}</div>`}
+        ? 'AI 会基于真实数据补全个性化说明；若 AI 不可用会自动降级为内置排课，不会中断生成。'
+        : '当前为内置排课：按课程顺序、已完成进度、学科均衡与每日时长排课。配置 AI 密钥后可获得个性化说明。'}</div>`}
       ${meta?.policy?.summary ? `<p class="form-hint" style="margin-top:10px">${esc(meta.policy.summary)}</p>` : ''}
     </form>`,
     footer: `<button class="btn ghost" data-close type="button">取消</button>
-      <button class="btn" type="button" id="planSubmit">${isAI ? '✨ 生成计划' : '创建计划'}</button>`,
+      <button class="btn" type="button" id="planSubmit">${isAI ? '生成计划' : '创建计划'}</button>`,
     onMount(modal, close) {
       modal.querySelector('[data-close]').addEventListener('click', close);
       const submit = modal.querySelector('#planSubmit');
@@ -166,7 +165,7 @@ export function openPlanModal({ mode, child, meta, onDone }) {
         } catch (error) {
           toast(error.message, 'error');
           submit.disabled = false;
-          submit.textContent = isAI ? '✨ 生成计划' : '创建计划';
+          submit.textContent = isAI ? '生成计划' : '创建计划';
         }
       });
     },
@@ -181,7 +180,7 @@ export async function renderPlanDetail(root, ctx) {
   try {
     data = await request(`/api/plans/${encodeURIComponent(ctx.id)}`);
   } catch (error) {
-    root.innerHTML = `<div class="error-box">😥 ${esc(error.message)}<div class="actions"><a class="btn small ghost" href="#/plans">返回计划列表</a></div></div>`;
+    root.innerHTML = `<div class="error-box">${esc(friendlyError(error))}<div class="actions"><a class="btn small ghost" href="#/plans">返回计划列表</a></div></div>`;
     return;
   }
   const { plan, stats, deviations, adjustments, reminders, items } = data;
@@ -202,10 +201,10 @@ export async function renderPlanDetail(root, ctx) {
       </div>
     </div>
 
-    <section class="card" style="background:linear-gradient(135deg,#eef0ff,#fffdf9 65%)">
+    <section class="card">
       <div class="row between top">
         <div>
-          <div class="row" style="gap:8px;margin-bottom:6px">${badge(plan.status)}<span class="pill">${plan.engine === 'ai-assisted' ? 'AI 辅助' : plan.engine === 'local-rules' ? '本地规则' : '家长创建'}</span>
+          <div class="row" style="gap:8px;margin-bottom:6px">${badge(plan.status)}<span class="pill">${plan.engine === 'ai-assisted' ? 'AI 辅助' : plan.engine === 'local-rules' ? '内置排课' : '家长创建'}</span>
             <span class="pill">${esc(data.child.name)} · ${esc(childClassLabel(data.child.class_code))}</span></div>
           <h2 style="font-size:23px;letter-spacing:-.02em">${esc(plan.title)}</h2>
           <p class="muted small" style="margin-top:5px">${esc(plan.goal)}</p>
@@ -261,7 +260,7 @@ export async function renderPlanDetail(root, ctx) {
 
       <div class="stack">
         <section class="card soft">
-          <div class="card-title"><div><h3>计划理由</h3><span class="hint">${plan.engine === 'ai-assisted' ? 'AI + 真实数据' : plan.engine === 'local-rules' ? '本地规则 + 真实数据' : '家长创建'}</span></div><span class="pill primary">✨</span></div>
+          <div class="card-title"><div><h3>计划理由</h3><span class="hint">${plan.engine === 'ai-assisted' ? 'AI + 真实数据' : plan.engine === 'local-rules' ? '内置排课 + 真实数据' : '家长创建'}</span></div><span class="pill primary">内置排课</span></div>
           <p style="font-size:12.5px;line-height:1.75">${esc(plan.ai_rationale || '')}</p>
           <p class="tiny muted" style="margin-top:10px">计划会跳过已完成课时，并优先补充进度较少的学科。</p>
         </section>

@@ -1,5 +1,5 @@
 import { currentChild, childClassLabel, request, session } from '../api.js';
-import {
+import { friendlyError,
   barChart, emptyState, esc, fmtDate, fmtDateTime, loading, localToday, openModal, subjectMeta, toast,
 } from '../ui.js';
 import { moodLine, petSvg, petLabel } from '../assets.js';
@@ -34,7 +34,7 @@ export async function renderHome(root, ctx) {
     root.innerHTML = `<div class="card" style="max-width:560px;margin:40px auto;text-align:center">
       <div style="font-size:20px;color:var(--muted)">${needsConsent ? '需要家长授权' : '暂时打不开'}</div>
       <h2 style="font-size:21px;margin-top:8px">${needsConsent ? '需要监护人授权学习分析' : '暂时加载失败'}</h2>
-      <p class="muted" style="margin:8px 0 16px">${esc(error.message)}</p>
+      <p class="muted" style="margin:8px 0 16px">${esc(friendlyError(error))}</p>
       <div class="row" style="justify-content:center">
         ${needsConsent ? '<a class="btn" href="#/devices">去开启授权</a>' : '<button class="btn small ghost" id="retry">重试</button>'}
       </div></div>`;
@@ -87,11 +87,7 @@ export async function renderHome(root, ctx) {
         <div class="ps-stage">${pet ? petSvg(pet.species, pet.mood, pet.equipped, 150) : `<div style="display:flex;gap:4px">${petSvg('bunny', 'sad', [], 76)}${petSvg('fox', 'happy', [], 76)}${petSvg('dragon', 'excited', [], 76)}</div>`}</div>
         <div class="ps-name">${pet ? esc(pet.name) : '领养一只小伙伴'}</div>
         <div class="ps-meta">${pet ? `${esc(petLabel(pet.species))} · Lv.${pet.level} · ${esc(pet.moodLabel)}` : '喂食、玩耍、一起收集小星星'}</div>
-        ${pet ? `<div class="ps-bars">
-          <span><i style="width:${pet.hunger}%;background:#f0a94a"></i></span>
-          <span><i style="width:${pet.happiness}%;background:#ef7d84"></i></span>
-          <span><i style="width:${pet.energy}%;background:#8bb89a"></i></span>
-        </div>` : '<div class="ps-meta" style="margin-top:8px">点击领养 →</div>'}
+        ${pet ? '' : '<div class="ps-meta" style="margin-top:8px">点击领养</div>'}
       </div>
     </section>
 

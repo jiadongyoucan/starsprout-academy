@@ -1,5 +1,5 @@
 import { request, session } from '../api.js';
-import {
+import { friendlyError,
   badge, emptyState, esc, loading, openModal, toast, statusText,
 } from '../ui.js';
 
@@ -24,7 +24,7 @@ export async function renderRegistry(root, ctx) {
     <div class="row between top" style="margin-bottom:16px">
       <div>
         <div class="eyebrow">开放生态</div>
-        <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">把专业的人，请进你的家庭</h2>
+        <h2 style="font-size:20px;letter-spacing:-.01em;margin-top:2px">专家与技能</h2>
         <p class="muted small" style="margin-top:4px">专家、技能与连接器可以发布、安装和复用；公开内容需审核，工具调用有边界与审计。</p>
       </div>
       <button class="btn" id="createEntity" type="button">＋ 发布 / 新建</button>
@@ -51,7 +51,7 @@ export async function renderRegistry(root, ctx) {
       else if (tab === 'skills') await loadSkills();
       else await loadConnectors();
     } catch (error) {
-      body.innerHTML = `<div class="error-box">😥 ${esc(error.message)}<div class="actions"><button class="btn small ghost" id="regRetry">重试</button></div></div>`;
+      body.innerHTML = `<div class="error-box">${esc(friendlyError(error))}<div class="actions"><button class="btn small ghost" id="regRetry">重试</button></div></div>`;
       body.querySelector('#regRetry').addEventListener('click', () => loadTab(tab));
     }
   }
@@ -96,7 +96,7 @@ export async function renderRegistry(root, ctx) {
             </div>
           </div>
         </article>`).join('')}</div>`
-        : emptyState('🧑‍🏫', '专家市场还是空的', '教师可以发布第一位专家；家长也可以创建仅家庭可用的专家。', '<button class="btn" type="button" id="emptyCreateExpert">创建家庭专家</button>')}`;
+        : emptyState('', '专家市场还是空的', '教师可以发布第一位专家；家长也可以创建仅家庭可用的专家。', '<button class="btn" type="button" id="emptyCreateExpert">创建家庭专家</button>')}`;
     body.querySelector('#emptyCreateExpert')?.addEventListener('click', () => openExpertModal());
     body.querySelectorAll('[data-install-expert]').forEach(button => button.addEventListener('click', () => install('experts', button.dataset.installExpert, tab)));
     body.querySelectorAll('[data-uninstall-expert]').forEach(button => button.addEventListener('click', () => uninstall('experts', button.dataset.uninstallExpert, tab)));
@@ -129,7 +129,7 @@ export async function renderRegistry(root, ctx) {
             </div>
           </div>
         </article>`).join('')}</div>`
-        : emptyState('🧩', '还没有技能', '把常用的陪练步骤整理成技能，专家或其他家长可以复用。', '<button class="btn" type="button" id="emptyCreateSkill">创建技能</button>')}`;
+        : emptyState('', '还没有技能', '把常用的陪练步骤整理成技能，专家或其他家长可以复用。', '<button class="btn" type="button" id="emptyCreateSkill">创建技能</button>')}`;
     body.querySelector('#createSkill2')?.addEventListener('click', () => openSkillModal());
     body.querySelector('#emptyCreateSkill')?.addEventListener('click', () => openSkillModal());
     body.querySelectorAll('[data-install-skill]').forEach(button => button.addEventListener('click', () => install('skills', button.dataset.installSkill, tab)));
@@ -153,7 +153,7 @@ export async function renderRegistry(root, ctx) {
             <div class="row"><button class="btn small ghost" type="button" data-invoke="${esc(connector.id)}" ${connector.status !== 'published' ? 'disabled' : ''}>测试调用</button></div>
           </div>
         </article>`).join('')}</div>`
-        : emptyState('🔌', '还没有连接器', '把家庭日历、通知服务或课程索引接进来。HTTP 连接器需要在服务端配置允许域名。', '<button class="btn" type="button" id="emptyCreateConnector">新建连接器</button>')}`;
+        : emptyState('', '还没有连接器', '把家庭日历、通知服务或课程索引接进来。HTTP 连接器需要在服务端配置允许域名。', '<button class="btn" type="button" id="emptyCreateConnector">新建连接器</button>')}`;
     body.querySelector('#createConnector2')?.addEventListener('click', () => openConnectorModal());
     body.querySelector('#emptyCreateConnector')?.addEventListener('click', () => openConnectorModal());
     body.querySelectorAll('[data-invoke]').forEach(button => button.addEventListener('click', () => {

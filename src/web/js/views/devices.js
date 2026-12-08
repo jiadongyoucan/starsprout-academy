@@ -1,5 +1,5 @@
 import { blob, currentChild, request, session, setCurrentChild } from '../api.js';
-import { emptyState, esc, fmtDateTime, loading, openModal, toast } from '../ui.js';
+import { friendlyError, emptyState, esc, fmtDateTime, loading, openModal, toast } from '../ui.js';
 
 export async function renderDevices(root, ctx) {
   const child = currentChild();
@@ -20,7 +20,7 @@ export async function renderDevices(root, ctx) {
       ]);
     }
   } catch (error) {
-    root.innerHTML = `<div class="error-box">😥 ${esc(error.message)}<div class="actions"><button class="btn small ghost" id="devRetry">重试</button></div></div>`;
+    root.innerHTML = `<div class="error-box">${esc(friendlyError(error))}<div class="actions"><button class="btn small ghost" id="devRetry">重试</button></div></div>`;
     root.querySelector('#devRetry').addEventListener('click', () => renderDevices(root, ctx));
     return;
   }
@@ -31,7 +31,7 @@ export async function renderDevices(root, ctx) {
     <div class="row between top" style="margin-bottom:16px">
       <div>
         <div class="eyebrow">手机与平板</div>
-        <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">手机做计划，平板专注学</h2>
+        <h2 style="font-size:20px;letter-spacing:-.01em;margin-top:2px">多端联动</h2>
         <p class="muted small" style="margin-top:4px">一次配对，长期可用；推送、学习进度与照片都留在本家庭。</p>
       </div>
       <button class="btn" id="pairDevice" type="button">＋ 配对学习设备</button>
@@ -56,7 +56,7 @@ export async function renderDevices(root, ctx) {
                   <button class="btn small ghost" type="button" data-revoke="${esc(device.id)}">撤销</button></div>` : ''}
               </div>
             </div>`).join('')
-            : emptyState('📱', '还没有配对设备', '在平板或 Mac 打开学习端，输入 6 位配对码即可。', '<button class="btn" type="button" id="emptyPair">生成配对码</button>')}
+            : emptyState('', '还没有配对设备', '在平板或 Mac 打开学习端，输入 6 位配对码即可。', '<button class="btn" type="button" id="emptyPair">生成配对码</button>')}
           <div class="row" style="margin-top:6px"><a class="btn small ghost" href="/device" target="_blank" rel="noopener">打开学习端演示 ↗</a>
             <span class="tiny muted">建议全屏并「添加到主屏幕」。</span></div>
         </section>
@@ -88,7 +88,7 @@ export async function renderDevices(root, ctx) {
               <button class="del" type="button" data-del-snap="${esc(snap.id)}" aria-label="删除照片">✕</button>
               <figcaption class="cap">${esc(snap.device_name || '学习设备')} · ${esc(fmtDateTime(snap.created_at))}${snap.note ? ' · ' + esc(snap.note) : ''}</figcaption>
             </figure>`).join('')}
-          </div>` : emptyState('📷', '还没有学习瞬间', '在设备端同意拍照后，照片会出现在这里。家长也可以主动请求一张。', '')}
+          </div>` : emptyState('', '还没有学习瞬间', '在设备端同意拍照后，照片会出现在这里。家长也可以主动请求一张。', '')}
           <p class="tiny muted" style="margin-top:10px">照片不经任何第三方 CDN；每次读取都会校验家庭权限。</p>
         </section>
 

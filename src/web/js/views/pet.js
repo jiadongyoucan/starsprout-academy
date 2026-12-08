@@ -1,5 +1,5 @@
 import { currentChild, request } from '../api.js';
-import { celebrate, emptyState, esc, loading, openModal, toast, confirmDialog } from '../ui.js';
+import { friendlyError, celebrate, emptyState, esc, loading, openModal, toast, confirmDialog } from '../ui.js';
 import { moodLine, petSvg, speciesMeta } from '../assets.js';
 
 const SPECIES = ['bunny', 'fox', 'dragon'];
@@ -9,12 +9,12 @@ export async function renderPet(root, ctx) {
   window.__petCleanup?.(); window.__petCleanup = null;
   const generation = (window.__petGeneration || 0) + 1; window.__petGeneration = generation;
   const child = currentChild();
-  if (!child) { root.innerHTML = emptyState('🧒', '先添加孩子档案', '伙伴会陪孩子一起学习。', '<a class="btn" href="#/home">回首页</a>'); return; }
+  if (!child) { root.innerHTML = emptyState('', '先添加孩子档案', '伙伴会陪孩子一起学习。', '<a class="btn" href="#/home">回首页</a>'); return; }
   root.innerHTML = loading('正在打开伙伴的小窝…');
   let state;
   try { state = await request(`/api/pet?childId=${encodeURIComponent(child.id)}`); }
   catch (error) {
-    root.innerHTML = `<div class="error-box">😥 ${esc(error.message)}<div class="actions"><button class="btn small ghost" id="petRetry">重试</button></div></div>`;
+    root.innerHTML = `<div class="error-box">${esc(friendlyError(error))}<div class="actions"><button class="btn small ghost" id="petRetry">重试</button></div></div>`;
     root.querySelector('#petRetry').addEventListener('click', () => renderPet(root, ctx));
     return;
   }

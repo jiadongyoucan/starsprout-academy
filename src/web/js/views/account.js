@@ -1,6 +1,6 @@
 import { bootstrap, clearSession, currentChild, request, saveSession, session } from '../api.js';
-import {
-  avatarHtml, emptyState, esc, fileToAvatar, fmtDateTime, loading, openModal, toast,
+import { friendlyError,
+  avatarHtml, confirmDialog, emptyState, esc, fileToAvatar, fmtDateTime, loading, openModal, toast,
 } from '../ui.js';
 import { openChildModal } from './childModal.js';
 
@@ -13,7 +13,7 @@ export async function renderAccount(root, ctx) {
     children = await request('/api/children');
     if (child) reports = await request(`/api/analytics/reports?childId=${encodeURIComponent(child.id)}`);
   } catch (error) {
-    root.innerHTML = `<div class="error-box">😥 ${esc(error.message)}<div class="actions"><button class="btn small ghost" id="accRetry">重试</button></div></div>`;
+    root.innerHTML = `<div class="error-box">${esc(friendlyError(error))}<div class="actions"><button class="btn small ghost" id="accRetry">重试</button></div></div>`;
     root.querySelector('#accRetry').addEventListener('click', () => renderAccount(root, ctx));
     return;
   }
@@ -23,7 +23,7 @@ export async function renderAccount(root, ctx) {
   root.innerHTML = `
     <div class="row between top" style="margin-bottom:16px">
       <div><div class="eyebrow">家庭与隐私</div>
-        <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">你们的数据，只属于你们</h2>
+        <h2 style="font-size:20px;letter-spacing:-.01em;margin-top:2px">账户与隐私</h2>
         <p class="muted small" style="margin-top:4px">孩子档案、监护授权、学习汇报与数据导出都集中在这里。</p></div>
       <button class="btn ghost" id="logoutBtn" type="button">退出登录</button>
     </div>
@@ -59,8 +59,8 @@ export async function renderAccount(root, ctx) {
           <p class="small muted" style="line-height:1.75">${esc(policy?.summary || '儿童数据最小化采集；照片需监护人单独授权；AI 处理可随时关闭。')}</p>
           <div class="divider"></div>
           <div class="stack">
-            <button class="btn small ghost" id="exportData" type="button">⬇️ 导出${child ? esc(child.name) : ''}的学习数据（JSON）</button>
-            <button class="btn small ghost" id="purgeMemory" type="button">🧠 清除全部 AI 记忆与沙箱记录</button>
+            <button class="btn small ghost" id="exportData" type="button">导出${child ? esc(child.name) : ''}的学习数据</button>
+            <button class="btn small ghost" id="purgeMemory" type="button">清除全部 AI 记忆与历史记录</button>
             <button class="btn small ghost" id="eraseHousehold" type="button" style="color:var(--rose)">彻底删除家庭数据</button>
             <button class="btn small ghost" id="disableAccount" type="button">停用我的账号</button>
           </div>
@@ -83,11 +83,11 @@ export async function renderAccount(root, ctx) {
               </div>
             </div>
             <div class="chips" style="padding:0 0 10px 48px">
-              <span class="chip ${item.consents.ai_processing ? 'active' : ''}" style="font-size:11px;padding:4px 9px">AI ${item.consents.ai_processing ? '已授权' : '未授权'}</span>
-              <span class="chip ${item.consents.analytics ? 'active' : ''}" style="font-size:11px;padding:4px 9px">分析 ${item.consents.analytics ? '已授权' : '未授权'}</span>
-              <span class="chip ${item.consents.camera ? 'active' : ''}" style="font-size:11px;padding:4px 9px">拍照 ${item.consents.camera ? '已授权' : '未授权'}</span>
+              <a class="chip ${item.consents.ai_processing ? 'active' : ''}" href="#/devices" style="font-size:14px;padding:4px 10px">AI ${item.consents.ai_processing ? '已授权' : '未授权'}</a>
+              <a class="chip ${item.consents.analytics ? 'active' : ''}" href="#/devices" style="font-size:14px;padding:4px 10px">分析 ${item.consents.analytics ? '已授权' : '未授权'}</a>
+              <a class="chip ${item.consents.camera ? 'active' : ''}" href="#/devices" style="font-size:14px;padding:4px 10px">拍照 ${item.consents.camera ? '已授权' : '未授权'}</a>
             </div>`).join('')
-            : emptyState('🧒', '还没有孩子档案', '添加后即可获得适配学段的课程与计划。', '<button class="btn small" id="addChild2" type="button">添加孩子</button>')}
+            : emptyState('', '还没有孩子档案', '添加后即可获得适配学段的课程与计划。', '<button class="btn small" id="addChild2" type="button">添加孩子</button>')}
         </section>
 
         <section class="card">
@@ -123,7 +123,8 @@ export async function renderAccount(root, ctx) {
     button.addEventListener('click', () => openEditChild(item));
   });
   root.querySelectorAll('[data-del-child]').forEach(button => button.addEventListener('click', async () => {
-    if (!confirm('删除孩子档案会同时删除其学习进度、计划和照片。此操作不可恢复，确定继续？')) return;
+    const delChildOk = await confirmDialog({ title: '删除孩子档案', message: '会同时删除这个孩子的学习进度、计划和照片，且不可恢复。', confirmText: '删除', danger: true });
+    if (!delChildOk) return;
     try {
       await request(`/api/children/${encodeURIComponent(button.dataset.delChild)}`, { method: 'DELETE', body: { confirm: true } });
       toast('孩子档案已删除', 'success');
@@ -169,24 +170,26 @@ export async function renderAccount(root, ctx) {
     } catch (error) { toast(error.message, 'error'); }
   });
   root.querySelector('#purgeMemory')?.addEventListener('click', async () => {
-    if (!confirm('清除全部 AI 长期记忆与沙箱执行记录？此操作不可恢复。')) return;
+    const purgeOk = await confirmDialog({ title: '清除 AI 记忆', message: '会清除 AI 长期记忆与历史记录，且不可恢复。', confirmText: '清除', danger: true });
+    if (!purgeOk) return;
     try {
       const result = await request('/api/privacy/memory', { method: 'DELETE' });
-      toast(`已清除 ${result.memoriesRemoved} 条记忆、${result.sandboxRunsRemoved} 条沙箱记录`, 'success');
+      toast(`已清除 ${result.memoriesRemoved} 条记忆、${result.sandboxRunsRemoved} 条历史记录`, 'success');
     } catch (error) { toast(error.message, 'error'); }
   });
   root.querySelector('#eraseHousehold')?.addEventListener('click', async () => {
-    if (!confirm('这会永久删除本家庭的孩子档案、计划、照片、AI 记忆、社区内容与专家资源，且不可恢复。只有家庭创建者在没有其他成员时可以执行。确定吗？')) return;
-    if (!confirm('最后确认：真的要彻底删除吗？')) return;
+    const eraseOk = await confirmDialog({ title: '彻底删除家庭数据', message: '会永久删除本家庭的孩子档案、计划、照片、AI 记忆、社区内容与专家资源，且不可恢复。只有家庭创建者可以执行。', confirmText: '彻底删除', danger: true });
+    if (!eraseOk) return;
     try {
       const result = await request('/api/privacy/household', { method: 'DELETE', body: { confirm: true } });
       clearSession();
-      alert(result.message);
+      toast(result.message, 'success');
       location.href = '/';
     } catch (error) { toast(error.message, 'error'); }
   });
   root.querySelector('#disableAccount')?.addEventListener('click', async () => {
-    if (!confirm('停用账号后，所有登录会话立即失效，且无法再登录。家庭数据会保留给其他监护人。确定吗？')) return;
+    const disableOk = await confirmDialog({ title: '停用账号', message: '停用后所有登录会话立即失效，且无法再登录。家庭数据会保留给其他监护人。', confirmText: '停用', danger: true });
+    if (!disableOk) return;
     try {
       await request('/api/privacy/account', { method: 'DELETE' });
       clearSession();
@@ -205,7 +208,7 @@ export async function renderAccount(root, ctx) {
         title: `${{ daily: '日报', weekly: '周报', monthly: '月报' }[result.period]} · ${result.periodKey}`,
         wide: true,
         body: `<div class="ai-note">${esc(result.summary)}</div>
-          <h4 style="margin:14px 0 6px;font-size:13px">亮点</h4>${result.highlights.map(h => `<div class="insight"><span class="ico">✨</span><div><p>${esc(h)}</p></div></div>`).join('')}
+          <h4 style="margin:14px 0 6px;font-size:13px">亮点</h4>${result.highlights.map(h => `<div class="insight"><span class="ico" aria-hidden="true"></span><div><p>${esc(h)}</p></div></div>`).join('')}
           <h4 style="margin:14px 0 6px;font-size:13px">建议</h4>${result.suggestions.map(s => `<div class="insight"><span class="ico">🌱</span><div><p>${esc(s)}</p></div></div>`).join('')}`,
         footer: '<button class="btn" data-close type="button">关闭</button>',
         onMount(modal, close) { modal.querySelector('[data-close]').addEventListener('click', close); },

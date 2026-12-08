@@ -1,5 +1,5 @@
 import { request } from '../api.js';
-import { badge, emptyState, esc, fmtDateTime, loading, openModal, relativeTime, toast } from '../ui.js';
+import { friendlyError, badge, emptyState, esc, fmtDateTime, loading, openModal, relativeTime, toast } from '../ui.js';
 
 const REGISTRY_TYPES = [
   { key: 'experts', label: '专家' },
@@ -25,7 +25,7 @@ export async function renderAdmin(root, ctx) {
       ...REGISTRY_TYPES.map(type => request(`/api/admin/registry/queue?type=${type.key}`)),
     ]);
   } catch (error) {
-    root.innerHTML = `<div class="error-box">😥 ${esc(error.message)}<div class="actions"><button class="btn small ghost" id="adminRetry">重试</button></div></div>`;
+    root.innerHTML = `<div class="error-box">${esc(friendlyError(error))}<div class="actions"><button class="btn small ghost" id="adminRetry">重试</button></div></div>`;
     root.querySelector('#adminRetry').addEventListener('click', () => renderAdmin(root, ctx));
     return;
   }
@@ -34,7 +34,7 @@ export async function renderAdmin(root, ctx) {
   root.innerHTML = `
     <div class="row between top" style="margin-bottom:16px">
       <div><div class="eyebrow">运营</div>
-        <h2 style="font-size:24px;letter-spacing:-.025em;margin-top:2px">平台运营与治理</h2>
+        <h2 style="font-size:20px;letter-spacing:-.01em;margin-top:2px">运营</h2>
         <p class="muted small" style="margin-top:4px">审核、来源、模型与审计。所有管理操作都会写入审计日志。</p></div>
       <div class="row"><a class="btn ghost" href="#/community?tab=review">社区审核台 →</a>
         <button class="btn" id="syncSources" type="button">↻ 同步公开课源</button></div>
